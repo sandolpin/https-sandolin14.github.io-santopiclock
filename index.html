@@ -8,7 +8,6 @@
 :root{
   --page-bg:#111214;
   --bg:#050506;
-  --panel:#15171b;
   --text:#f2f2f0;
   --text-dim:#9a9a9e;
   --text-dim2:#6d6d72;
@@ -20,366 +19,281 @@
   --quake-body-a:#333335; --quake-body-b:#242426;
   --eew-hdr-a:#c23a2c; --eew-hdr-b:#7a1c14;
   --eew-body-a:#4a201c; --eew-body-b:#341412;
-  --radius-lg:22px; --radius-md:14px; --radius-sm:9px;
+  --radius-lg:24px; --radius-md:14px; --radius-sm:9px;
 }
 *{box-sizing:border-box;}
-html,body{margin:0;padding:0;height:100%;}
+html,body{margin:0;padding:0;min-height:100%;}
 body{
   background:var(--page-bg);
   font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--text);
   display:flex;align-items:center;justify-content:center;
   min-height:100vh;
-  padding:18px;
+  padding:16px;
+  overflow-y:auto;
 }
 button{font-family:inherit;color:inherit;}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
 
-/* ---------- app shell ---------- */
+/* ---------- app shell : 18:9 (縦長) ---------- */
 #app{
-  width:100%;max-width:900px;
+  width:min(430px,94vw,47vh);
+  aspect-ratio:9/18;
   background:var(--bg);
-  border-radius:28px;
+  border-radius:36px;
   overflow:hidden;
   box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04);
   position:relative;
   user-select:none;
+  display:flex;flex-direction:column;
+  touch-action:pan-y;
 }
-.daybar{
-  display:flex;align-items:center;gap:10px;
-  padding:12px 20px 4px;
-}
-.daybar-time{font-size:13px;color:var(--text-dim);letter-spacing:.02em;min-width:38px;}
-.daybar-time-left{color:var(--text);font-weight:600;}
-.daybar-track{
-  flex:1;height:5px;position:relative;border-radius:4px;
-  background:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 9px);
-}
-.daybar-fill{
-  position:absolute;top:0;left:0;height:100%;border-radius:4px;
-  background:linear-gradient(90deg,#1d4ed8,#3b82f6);
-  transition:width 1s linear;
-}
-.daybar-icon{
-  position:absolute;top:50%;width:20px;height:20px;
-  transform:translate(-50%,-50%);
-  border-radius:50%;display:flex;align-items:center;justify-content:center;
-  transition:left 1s linear;
-  box-shadow:0 0 8px rgba(255,255,255,.35);
-}
-.daybar-icon svg{width:13px;height:13px;}
 
-/* ---------- main layout ---------- */
-.main{display:flex;gap:0;padding:2px 16px 16px;align-items:stretch;}
-.side-nav{
-  display:flex;flex-direction:column;gap:10px;
-  padding:10px 8px 0 2px;flex:0 0 44px;
-}
+/* top: nav + daybar */
+.topbar{display:flex;align-items:center;gap:8px;padding:14px 16px 2px;flex:0 0 auto;}
+.side-nav{display:flex;gap:4px;flex:0 0 auto;}
 .icon-btn{
-  width:34px;height:34px;border-radius:10px;border:none;
+  width:32px;height:32px;border-radius:10px;border:none;
   background:transparent;color:var(--text-dim);
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;transition:background .15s,color .15s;
 }
 .icon-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
-.icon-btn svg{width:19px;height:19px;}
+.icon-btn svg{width:18px;height:18px;}
 
-.clock-block{flex:0 0 auto;padding:8px 18px 0 6px;display:flex;flex-direction:column;}
-.analog-wrap{width:150px;height:150px;}
-.digital-clock{
-  font-weight:700;letter-spacing:.01em;line-height:1;margin-top:14px;
-  display:flex;align-items:baseline;white-space:nowrap;
+.daybar{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
+.daybar-time{font-size:12px;color:var(--text-dim);white-space:nowrap;}
+.daybar-time-left{color:var(--text);font-weight:600;}
+.daybar-track{
+  flex:1;height:5px;position:relative;border-radius:4px;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 9px);
 }
-.digital-clock .sec{font-size:.52em;color:var(--text-dim);font-weight:600;margin-left:2px;}
-.date-line{color:var(--text-dim);font-size:15px;margin-top:8px;}
+.daybar-fill{position:absolute;top:0;left:0;height:100%;border-radius:4px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);transition:width 1s linear;}
+.daybar-icon{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:left 1s linear;box-shadow:0 0 8px rgba(255,255,255,.35);}
+.daybar-icon svg{width:11px;height:11px;}
 
-.style-1 .digital-clock{font-size:46px;}
-.style-1 .clock-block{width:260px;}
+/* clock block */
+.clock-block{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:14px 10px 6px;}
+.analog-wrap{width:104px;height:104px;}
+.digital-clock{font-weight:700;letter-spacing:.01em;line-height:1;margin-top:10px;display:flex;align-items:baseline;justify-content:center;white-space:nowrap;font-size:44px;}
+.digital-clock .sec{font-size:.5em;color:var(--text-dim);font-weight:600;margin-left:2px;}
+.date-line{color:var(--text-dim);font-size:14px;margin-top:6px;}
 
-.style-2 .analog-wrap{width:118px;height:118px;}
-.style-2 .digital-clock{font-size:78px;}
-.style-2 .clock-block{flex-direction:row;align-items:center;gap:26px;flex:1;padding-top:16px;}
-.style-2 .date-line{margin-top:0;}
-.style-2 .clock-texts{display:flex;flex-direction:column;}
+.style-2 .clock-block{flex:1;justify-content:center;padding:10px 10px 0;}
+.style-2 .analog-wrap{width:132px;height:132px;}
+.style-2 .digital-clock{font-size:58px;margin-top:14px;}
+.style-2 .date-line{font-size:15px;margin-top:8px;}
 
-/* right card panel (style1) */
-.right-panel{flex:1;min-width:0;padding-top:8px;display:flex;}
-.style-2 .right-panel{display:none;}
-.style-1 .weather-strip-inline,
+/* panel area (style1: swipeable cards) */
+.panel-area{flex:1;min-height:0;padding:10px 14px 14px;display:flex;}
+.style-2 .panel-area{display:none;}
+.style-1 .weather-strip,
 .style-1 .ticker-bar{display:none;}
 
-.card-carousel{position:relative;flex:1;min-width:0;border-radius:var(--radius-lg);overflow:hidden;min-height:246px;}
-.card-track{display:flex;height:100%;transition:transform .45s cubic-bezier(.65,0,.35,1);}
-.card-slide{flex:0 0 100%;min-width:0;}
+.card-carousel{position:relative;flex:1;min-width:0;border-radius:var(--radius-lg);overflow:hidden;}
+.card-track{display:flex;height:100%;transition:transform .4s cubic-bezier(.65,0,.35,1);}
+.card-slide{flex:0 0 100%;min-width:0;height:100%;}
 .carousel-arrow{
   position:absolute;top:50%;transform:translateY(-50%);
-  width:26px;height:26px;border-radius:50%;border:none;
+  width:24px;height:24px;border-radius:50%;border:none;
   background:rgba(0,0,0,.35);color:#fff;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
-  z-index:5;transition:background .15s;
+  z-index:6;transition:background .15s;
 }
 .carousel-arrow:hover{background:rgba(0,0,0,.6);}
-.carousel-arrow svg{width:13px;height:13px;}
-.carousel-arrow.left{left:8px;}
-.carousel-arrow.right{right:8px;}
-.carousel-dots{
-  position:absolute;bottom:9px;left:0;right:0;
-  display:flex;justify-content:center;gap:6px;z-index:5;
-}
+.carousel-arrow svg{width:12px;height:12px;}
+.carousel-arrow.left{left:6px;} .carousel-arrow.right{right:6px;}
+.carousel-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:6;}
 .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer;transition:all .2s;}
 .dot.active{background:#fff;width:16px;border-radius:4px;}
 
-/* generic card look */
+/* generic card */
 .card{height:100%;display:flex;flex-direction:column;border-radius:var(--radius-lg);overflow:hidden;position:relative;}
-.card-hdr{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:10px 16px;font-size:15px;font-weight:600;
-}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:15px;font-weight:600;flex:0 0 auto;}
 .card-hdr .updated{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;opacity:.85;}
 .card-hdr .updated svg{width:12px;height:12px;}
-.card-body{flex:1;padding:12px 16px 20px;position:relative;overflow:hidden;}
+.card-body{flex:1;min-height:0;position:relative;overflow:hidden;}
 
+/* ---- news card (縦スワイプで記事切替) ---- */
 .news-card .card-hdr{background:linear-gradient(180deg,var(--news-hdr-a),var(--news-hdr-b));}
-.news-card .card-body{background:linear-gradient(180deg,var(--news-body-a),var(--news-body-b));}
-.news-list{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:5px;}
-.news-list li{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.news-list li::before{content:"";width:5px;height:5px;border-radius:50%;background:#6d8bb0;flex:0 0 auto;}
-.news-headline{font-size:20px;font-weight:700;line-height:1.35;margin-top:4px;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.news-sub{font-size:12px;color:var(--text-dim);margin-top:6px;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.deco-icon{position:absolute;right:-6px;bottom:-6px;width:96px;height:96px;opacity:.13;pointer-events:none;}
+.news-card .card-body{background:linear-gradient(180deg,var(--news-body-a),var(--news-body-b));padding:16px 18px 16px 40px;}
+.news-dots{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3;max-height:70%;overflow:hidden;}
+.news-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;flex:0 0 auto;transition:all .2s;}
+.news-dot.active{background:#fff;height:16px;width:6px;border-radius:4px;}
+.news-article-track{height:100%;transition:transform .38s cubic-bezier(.65,0,.35,1);}
+.news-article-slide{height:100%;display:flex;flex-direction:column;justify-content:center;padding-right:8px;}
+.news-headline{font-size:21px;font-weight:700;line-height:1.36;
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
+.news-sub{font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
+.news-count{position:absolute;right:16px;top:12px;font-size:11px;color:var(--text-dim);z-index:3;}
+.deco-icon{position:absolute;right:-8px;top:-6px;width:78px;height:78px;opacity:.12;pointer-events:none;z-index:1;}
+.qk-empty{color:var(--text-dim);font-size:13px;padding:16px 18px;}
 
+/* ---- weather card (常に詳細表示 + 下部タブ) ---- */
 .weather-card .card-hdr{background:linear-gradient(180deg,var(--weather-hdr-a),var(--weather-hdr-b));}
-.weather-card .card-body{background:linear-gradient(180deg,var(--weather-body-a),var(--weather-body-b));cursor:pointer;}
-.wx-top{display:flex;align-items:center;gap:12px;}
-.wx-tile{width:56px;height:56px;border-radius:16px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
-.wx-tile svg{width:32px;height:32px;}
-.wx-temp{font-size:34px;font-weight:700;}
-.wx-city{font-size:12px;color:var(--text-dim);margin-top:-2px;}
-.wx-hilo{display:flex;gap:14px;margin-top:12px;font-size:13px;}
-.wx-hilo span{display:flex;align-items:center;gap:4px;}
-.wx-hilo svg{width:13px;height:13px;}
+.weather-card .card-body{background:linear-gradient(180deg,var(--weather-body-a),var(--weather-body-b));display:flex;flex-direction:column;padding:14px 16px 12px;}
+.wx-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.wx-tile{width:52px;height:52px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;}
+.wx-tile svg{width:30px;height:30px;}
+.wx-temp{font-size:30px;font-weight:700;line-height:1;}
+.wx-city{font-size:12px;color:var(--text-dim);}
+.wx-hilo{display:flex;gap:12px;font-size:12px;margin-left:auto;}
+.wx-hilo span{display:flex;align-items:center;gap:3px;}
+.wx-hilo svg{width:12px;height:12px;}
 .wx-hi{color:#ff8a65;} .wx-lo{color:#64b5f6;}
-.wx-mini{display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--text-dim);flex-wrap:wrap;}
+.wx-mini{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--text-dim);flex-wrap:wrap;}
 .wx-mini span{display:flex;align-items:center;gap:4px;}
-.wx-mini svg{width:13px;height:13px;}
+.wx-mini svg{width:12px;height:12px;}
+.wx-sub{flex:1;min-height:0;margin-top:12px;overflow:hidden;display:flex;flex-direction:column;}
+.wdetail-hourly{display:flex;overflow-x:auto;gap:0;padding-bottom:2px;}
+.wh-col{flex:0 0 auto;width:56px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;padding:4px 2px;border-right:1px solid rgba(255,255,255,.06);}
+.wh-col:last-child{border-right:none;}
+.wh-time{color:var(--text-dim);}
+.wh-icon{width:22px;height:22px;}
+.wh-temp{font-weight:600;}
+.wh-precip{display:flex;align-items:center;gap:2px;color:#64b5f6;font-size:10px;}
+.wh-precip svg{width:9px;height:9px;}
+.aq-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;}
+.aq-item{display:flex;align-items:center;gap:8px;font-size:13px;}
+.aq-item svg{width:15px;height:15px;color:var(--text-dim);}
+.aq-item b{margin-left:auto;font-weight:700;}
+.wx-tabs{display:flex;gap:0;margin-top:auto;background:rgba(0,0,0,.35);border-radius:12px;padding:3px;flex:0 0 auto;}
+.wx-tabs button{flex:1;background:none;border:none;color:var(--text-dim);font-size:11.5px;padding:8px 4px;border-radius:9px;cursor:pointer;}
+.wx-tabs button.active{background:#3a3a3c;color:#fff;font-weight:600;}
 
+/* ---- quake card ---- */
 .quake-card .card-hdr{background:linear-gradient(180deg,var(--quake-hdr-a),var(--quake-hdr-b));}
-.quake-card .card-body{background:linear-gradient(180deg,var(--quake-body-a),var(--quake-body-b));}
-.qk-row{display:flex;gap:18px;}
+.quake-card .card-body{background:linear-gradient(180deg,var(--quake-body-a),var(--quake-body-b));padding:16px;display:flex;flex-direction:column;justify-content:center;gap:16px;}
+.qk-row{display:flex;gap:16px;align-items:center;}
 .qk-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:0 0 auto;}
 .qk-left-label{font-size:11px;color:var(--text-dim);}
-.qk-box{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;border:2px solid rgba(255,255,255,.5);}
+.qk-box{width:62px;height:62px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;border:2px solid rgba(255,255,255,.5);}
 .qk-pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
-.qk-info{flex:1;display:flex;flex-direction:column;gap:6px;justify-content:center;font-size:13px;}
+.qk-info{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;font-size:13px;}
 .qk-info-row{display:flex;gap:10px;}
 .qk-info-row .lbl{color:var(--text-dim);flex:0 0 82px;}
 .qk-info-row .val{font-weight:600;}
-.qk-areas{margin-top:12px;font-size:13px;font-weight:600;color:var(--text);opacity:.9;}
-.qk-empty{color:var(--text-dim);font-size:13px;}
+.qk-areas{font-size:13.5px;font-weight:600;color:var(--text);opacity:.92;line-height:1.5;}
 
 /* style2: weather strip + ticker */
-.weather-strip{
-  display:none;align-items:center;gap:22px;padding:12px 20px 0;cursor:pointer;
-}
+.weather-strip{display:none;align-items:center;gap:16px;padding:6px 18px 0;flex-wrap:wrap;flex:0 0 auto;}
 .style-2 .weather-strip{display:flex;}
-.weather-strip .wxs-tile{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
-.weather-strip .wxs-tile svg{width:22px;height:22px;}
-.weather-strip .wxs-temp{font-size:26px;font-weight:700;}
-.wxs-stat{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text-dim);}
-.wxs-stat svg{width:14px;height:14px;}
+.weather-strip .wxs-tile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
+.weather-strip .wxs-tile svg{width:20px;height:20px;}
+.weather-strip .wxs-temp{font-size:24px;font-weight:700;}
+.wxs-stat{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-dim);}
+.wxs-stat svg{width:13px;height:13px;}
 .wxs-stat b{color:var(--text);font-weight:600;}
 .wxs-hi{color:#ff8a65 !important;} .wxs-lo{color:#64b5f6 !important;}
 
-.ticker-bar{
-  display:none;align-items:center;gap:12px;margin:16px 20px 4px;
-  background:#1a1c20;border-radius:16px;padding:10px 16px;overflow:hidden;
-}
+.ticker-bar{display:none;align-items:center;gap:12px;margin:14px 18px 16px;background:#1a1c20;border-radius:16px;padding:10px 14px;overflow:hidden;flex:0 0 auto;}
 .style-2 .ticker-bar{display:flex;}
-.ticker-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;}
-.ticker-chip svg{width:18px;height:18px;color:var(--text-dim);}
+.ticker-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;}
+.ticker-chip svg{width:16px;height:16px;color:var(--text-dim);}
 .ticker-chip span{font-size:9px;color:var(--text-dim2);letter-spacing:.03em;}
-.ticker-text-wrap{flex:1;min-width:0;overflow:hidden;position:relative;height:20px;}
-.ticker-text{position:absolute;top:0;left:0;right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  font-size:14px;font-weight:600;opacity:0;transition:opacity .35s;}
+.ticker-text-wrap{flex:1;min-width:0;overflow:hidden;position:relative;height:18px;}
+.ticker-text{position:absolute;top:0;left:0;right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;opacity:0;transition:opacity .35s;}
 .ticker-text.active{opacity:1;}
-.ticker-sub{font-size:12px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;flex:0 0 auto;}
 
-/* ---------- overlays: settings / grid / modal ---------- */
-.overlay-bg{
-  position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);
-  display:flex;align-items:center;justify-content:center;padding:20px;
-  opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;
-}
+/* ---------- overlays ---------- */
+.overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;}
 .overlay-bg.show{opacity:1;pointer-events:auto;}
-.panel-box{
-  background:#17181c;border-radius:22px;width:100%;max-width:420px;
-  max-height:86vh;overflow-y:auto;padding:20px 22px 24px;
-  box-shadow:0 20px 60px rgba(0,0,0,.6);
-}
+.panel-box{background:#17181c;border-radius:22px;width:100%;max-width:400px;max-height:86vh;overflow-y:auto;padding:20px 22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
 .panel-box h2{font-size:17px;margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;}
 .panel-box h2 button{background:none;border:none;color:var(--text-dim);cursor:pointer;width:28px;height:28px;}
 .panel-box h2 button svg{width:16px;height:16px;}
 .field-label{font-size:12px;color:var(--text-dim);margin:16px 0 8px;}
 .field-label:first-of-type{margin-top:0;}
 .seg{display:flex;gap:8px;}
-.seg button{
-  flex:1;padding:10px 8px;border-radius:12px;border:1px solid #2c2e33;
-  background:#1e2025;color:var(--text-dim);font-size:13px;cursor:pointer;transition:all .15s;
-}
+.seg button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid #2c2e33;background:#1e2025;color:var(--text-dim);font-size:13px;cursor:pointer;transition:all .15s;}
 .seg button.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600;}
-.text-input{
-  width:100%;padding:10px 12px;border-radius:12px;border:1px solid #2c2e33;
-  background:#1e2025;color:var(--text);font-size:14px;
-}
+.text-input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #2c2e33;background:#1e2025;color:var(--text);font-size:14px;}
 .text-input:focus{outline:none;border-color:#3b82f6;}
 .btn-row{display:flex;gap:8px;margin-top:10px;}
 .btn{padding:9px 14px;border-radius:12px;border:1px solid #2c2e33;background:#1e2025;color:var(--text);font-size:13px;cursor:pointer;}
 .btn.primary{background:#3b82f6;border-color:#3b82f6;font-weight:600;}
-.geo-results{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;}
-.geo-item{padding:8px 10px;border-radius:10px;background:#1e2025;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;}
+.geo-results{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;}
+.geo-item{padding:8px 10px;border-radius:10px;background:#1e2025;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;}
 .geo-item:hover{background:#26282e;}
-.geo-item span{color:var(--text-dim);font-size:11px;}
+.geo-item span{color:var(--text-dim);font-size:11px;white-space:nowrap;}
 .current-loc{font-size:13px;color:var(--text-dim);margin-top:4px;}
 .current-loc b{color:var(--text);}
 
 .grid-menu-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-.grid-menu-item{
-  background:#1e2025;border-radius:16px;padding:18px 10px;display:flex;flex-direction:column;
-  align-items:center;gap:8px;cursor:pointer;border:1px solid #2c2e33;transition:background .15s;
-}
+.grid-menu-item{background:#1e2025;border-radius:16px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;border:1px solid #2c2e33;transition:background .15s;}
 .grid-menu-item:hover{background:#26282e;}
 .grid-menu-item svg{width:26px;height:26px;}
 .grid-menu-item span{font-size:12px;color:var(--text-dim);}
 
-/* weather detail modal */
-.wdetail{background:linear-gradient(180deg,var(--weather-hdr-a),var(--weather-hdr-b) 70px, var(--bg) 70px);border-radius:22px;overflow:hidden;}
-.wdetail-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font-size:17px;font-weight:600;}
-.wdetail-hdr .updated{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;opacity:.9;}
-.wdetail-hdr .updated svg{width:12px;height:12px;}
-.wdetail-close{background:none;border:none;color:#fff;cursor:pointer;width:26px;height:26px;}
-.wdetail-close svg{width:15px;height:15px;}
-.wdetail-body{padding:0 18px 16px;}
-.wdetail-card{background:linear-gradient(180deg,var(--weather-body-a),var(--weather-body-b));border-radius:20px;padding:16px;margin-top:-40px;position:relative;}
-.wdetail-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
-.wdetail-tile{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
-.wdetail-tile svg{width:36px;height:36px;}
-.wdetail-city{font-size:15px;color:var(--text-dim);}
-.wdetail-temp{font-size:38px;font-weight:700;line-height:1;}
-.wdetail-hilo{display:flex;gap:14px;font-size:14px;margin-left:6px;}
-.wdetail-hilo span{display:flex;align-items:center;gap:4px;}
-.wdetail-hilo svg{width:14px;height:14px;}
-.wdetail-stats{display:flex;gap:18px;margin-left:auto;font-size:12px;color:var(--text-dim);flex-wrap:wrap;}
-.wdetail-stats span{display:flex;align-items:center;gap:5px;}
-.wdetail-stats svg{width:14px;height:14px;}
-.wdetail-hourly{display:flex;gap:0;overflow-x:auto;margin-top:16px;padding-bottom:2px;}
-.wh-col{flex:0 0 auto;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;padding:4px 0;border-right:1px solid rgba(255,255,255,.06);}
-.wh-col:last-child{border-right:none;}
-.wh-time{color:var(--text-dim);}
-.wh-icon{width:26px;height:26px;}
-.wh-temp{font-weight:600;}
-.wh-precip{display:flex;align-items:center;gap:2px;color:#64b5f6;font-size:11px;}
-.wh-precip svg{width:10px;height:10px;}
-.aq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:16px;}
-.aq-item{display:flex;align-items:center;gap:10px;font-size:14px;}
-.aq-item svg{width:16px;height:16px;color:var(--text-dim);}
-.aq-item b{margin-left:auto;font-weight:700;}
-.wdetail-tabs{display:flex;gap:0;margin-top:16px;background:#000;border-radius:12px;padding:3px;}
-.wdetail-tabs button{flex:1;background:none;border:none;color:var(--text-dim);font-size:12px;padding:8px 4px;border-radius:9px;cursor:pointer;}
-.wdetail-tabs button.active{background:#3a3a3c;color:#fff;font-weight:600;}
-
 /* eew fullscreen alert */
-.eew-overlay{
-  position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.7);padding:16px;
-}
+.eew-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px;}
 .eew-overlay.show{display:flex;}
-.eew-box{
-  width:100%;max-width:560px;border-radius:20px;overflow:hidden;
-  background:linear-gradient(180deg,var(--eew-body-a),var(--eew-body-b));
-  border:2px solid #f6c445;
-  animation:eewPulse 1.6s ease-in-out infinite;
-}
-@keyframes eewPulse{
-  0%,100%{box-shadow:0 0 0 0 rgba(246,196,69,.55);}
-  50%{box-shadow:0 0 22px 4px rgba(246,196,69,.35);}
-}
-.eew-hdr{
-  background:linear-gradient(180deg,var(--eew-hdr-a),var(--eew-hdr-b));
-  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.eew-hdr-title{font-size:14px;font-weight:800;letter-spacing:.01em;}
+.eew-box{width:100%;max-width:420px;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--eew-body-a),var(--eew-body-b));border:2px solid #f6c445;animation:eewPulse 1.6s ease-in-out infinite;}
+@keyframes eewPulse{0%,100%{box-shadow:0 0 0 0 rgba(246,196,69,.55);}50%{box-shadow:0 0 22px 4px rgba(246,196,69,.35);}}
+.eew-hdr{background:linear-gradient(180deg,var(--eew-hdr-a),var(--eew-hdr-b));padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.eew-hdr-title{font-size:13px;font-weight:800;letter-spacing:.01em;}
 .eew-hdr-right{display:flex;align-items:center;gap:10px;}
 .eew-hdr .updated{display:flex;align-items:center;gap:4px;font-size:12px;opacity:.9;}
 .eew-hdr .updated svg{width:12px;height:12px;}
 .eew-close{background:rgba(0,0,0,.25);border:none;color:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .eew-close svg{width:12px;height:12px;}
 .eew-body{padding:16px 18px 18px;}
-.eew-row{display:flex;gap:18px;}
+.eew-row{display:flex;gap:16px;}
 .eew-left{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
 .eew-left-label{font-size:11px;color:#f0c9a0;}
-.eew-box-num{width:70px;height:70px;border-radius:14px;background:#f0932b;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#1a1200;border:2px solid rgba(255,255,255,.5);}
-.eew-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;background:#f0932b;color:#1a1200;}
+.eew-box-num{width:66px;height:66px;border-radius:14px;background:#f0932b;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#1a1200;border:2px solid rgba(255,255,255,.5);}
+.eew-pill{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:20px;background:#f0932b;color:#1a1200;}
 .eew-info{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:center;font-size:13px;}
 .eew-info-row{display:flex;gap:10px;}
 .eew-info-row .lbl{color:#e0b391;flex:0 0 84px;}
 .eew-info-row .val{font-weight:700;}
-.eew-areas{margin-top:14px;font-size:14px;font-weight:700;}
-.eew-dots-row{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 0 4px;}
+.eew-areas{margin-top:14px;font-size:13.5px;font-weight:700;}
 
 .hidden{display:none !important;}
-@media (max-width:640px){
-  .main{flex-direction:column;}
-  .side-nav{flex-direction:row;flex:0 0 auto;padding:0 0 6px;}
-  .clock-block{width:auto !important;padding:0 0 10px;}
-  .style-1 .digital-clock{font-size:38px;}
-  .style-2 .clock-block{flex-direction:column;align-items:flex-start;gap:4px;}
-  .style-2 .digital-clock{font-size:54px;}
-  .card-carousel{min-height:230px;}
+@media (max-width:380px){
+  .digital-clock{font-size:36px;}
+  .style-2 .digital-clock{font-size:46px;}
 }
 </style>
 </head>
 <body>
 
 <div id="app" class="style-1">
-  <div class="daybar">
-    <span class="daybar-time daybar-time-left num" id="daybarLeft">--:--</span>
-    <div class="daybar-track">
-      <div class="daybar-fill" id="daybarFill" style="width:0%"></div>
-      <div class="daybar-icon" id="daybarIcon" style="left:0%"></div>
-    </div>
-    <span class="daybar-time daybar-time-right num" id="daybarRight">--:--</span>
-  </div>
-
-  <div class="main">
+  <div class="topbar">
     <nav class="side-nav">
       <button class="icon-btn" id="btnSettings" title="設定"></button>
       <button class="icon-btn" id="btnGrid" title="メニュー"></button>
     </nav>
-
-    <div class="clock-block" id="clockBlock">
-      <div class="analog-wrap">
-        <svg viewBox="0 0 200 200" id="analogSvg" width="100%" height="100%"></svg>
+    <div class="daybar">
+      <span class="daybar-time daybar-time-left num" id="daybarLeft">--:--</span>
+      <div class="daybar-track">
+        <div class="daybar-fill" id="daybarFill" style="width:0%"></div>
+        <div class="daybar-icon" id="daybarIcon" style="left:0%"></div>
       </div>
-      <div class="clock-texts">
-        <div class="digital-clock num" id="digitalClock">--:--<span class="sec">:--</span></div>
-        <div class="date-line" id="dateLine">----.--.-- (-)</div>
-      </div>
-      <div class="weather-strip" id="weatherStrip"></div>
-    </div>
-
-    <div class="right-panel">
-      <div class="card-carousel" id="cardCarousel">
-        <button class="carousel-arrow left" id="carLeft"></button>
-        <div class="card-track" id="cardTrack"></div>
-        <button class="carousel-arrow right" id="carRight"></button>
-        <div class="carousel-dots" id="carDots"></div>
-      </div>
+      <span class="daybar-time daybar-time-right num" id="daybarRight">--:--</span>
     </div>
   </div>
 
+  <div class="clock-block" id="clockBlock">
+    <div class="analog-wrap">
+      <svg viewBox="0 0 200 200" id="analogSvg" width="100%" height="100%"></svg>
+    </div>
+    <div class="digital-clock num" id="digitalClock">--:--<span class="sec">:--</span></div>
+    <div class="date-line" id="dateLine">----.--.-- (-)</div>
+  </div>
+
+  <div class="weather-strip" id="weatherStrip"></div>
   <div class="ticker-bar" id="tickerBar"></div>
+
+  <div class="panel-area">
+    <div class="card-carousel" id="cardCarousel">
+      <button class="carousel-arrow left" id="carLeft"></button>
+      <div class="card-track" id="cardTrack"></div>
+      <button class="carousel-arrow right" id="carRight"></button>
+      <div class="carousel-dots" id="carDots"></div>
+    </div>
+  </div>
 </div>
 
 <!-- settings -->
@@ -395,9 +309,8 @@ button{font-family:inherit;color:inherit;}
 
     <div class="field-label">地点</div>
     <div class="current-loc">現在の地点: <b id="curLocName">-</b></div>
-    <input class="text-input" id="cityInput" placeholder="都市名を入力（例：前橋市）" style="margin-top:8px;">
+    <input class="text-input" id="cityInput" placeholder="都市名を入力（例：前橋市）" style="margin-top:8px;" autocomplete="off">
     <div class="btn-row">
-      <button class="btn primary" id="citySearchBtn">検索</button>
       <button class="btn" id="useGeoBtn">現在地を使用</button>
     </div>
     <div class="geo-results" id="geoResults"></div>
@@ -421,13 +334,6 @@ button{font-family:inherit;color:inherit;}
       <div class="grid-menu-item" data-jump="2"><span id="miWeatherIcon"></span><span>天気</span></div>
       <div class="grid-menu-item" id="miWeatherDetail"><span id="miWeatherIcon2"></span><span>天気の詳細</span></div>
     </div>
-  </div>
-</div>
-
-<!-- weather detail modal -->
-<div class="overlay-bg" id="wdetailOverlay">
-  <div class="panel-box" style="max-width:480px;padding:0;overflow:hidden;">
-    <div class="wdetail" id="wdetailContent"></div>
   </div>
 </div>
 
@@ -488,7 +394,8 @@ const state = {
   quakeList:[], quakeFetched:null,
   eew:null, eewDismissedKey:null,
   news:[], newsFetched:null,
-  wdetailTab:"hourly", // hourly15 | hourly | air
+  weatherTab:"hourly", // hourly15 | hourly | air
+  newsIndex:0,
 };
 
 /* =========================================================
@@ -502,12 +409,13 @@ function buildAnalogFace(){
     const isHour = i%5===0;
     const len = isHour?12:5;
     const w = isHour?3:1.3;
-    s += `<line x1="100" y1="${10}" x2="100" y2="${10+len}" stroke="#eee" stroke-width="${w}" stroke-linecap="round" transform="rotate(${ang} 100 100)"/>`;
+    s += `<line x1="100" y1="10" x2="100" y2="${10+len}" stroke="#eee" stroke-width="${w}" stroke-linecap="round" transform="rotate(${ang} 100 100)"/>`;
   }
   s += `<circle cx="100" cy="100" r="97" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>`;
   s += `<line id="handHour" x1="100" y1="100" x2="100" y2="58" stroke="#f2f2f0" stroke-width="5" stroke-linecap="round"/>`;
   s += `<line id="handMin" x1="100" y1="100" x2="100" y2="34" stroke="#f2f2f0" stroke-width="3.4" stroke-linecap="round"/>`;
-  s += `<circle cx="100" cy="100" r="4" fill="#f2f2f0"/>`;
+  s += `<line id="handSec" x1="100" y1="112" x2="100" y2="20" stroke="#ff6b4a" stroke-width="1.6" stroke-linecap="round"/>`;
+  s += `<circle cx="100" cy="100" r="4.5" fill="#ff6b4a"/>`;
   analogSvg.innerHTML = s;
 }
 buildAnalogFace();
@@ -522,10 +430,13 @@ function tickClock(){
 
   const hourDeg = (h%12 + m/60)*30;
   const minDeg = (m + s/60)*6;
+  const secDeg = s*6;
   const handHour = document.getElementById("handHour");
   const handMin = document.getElementById("handMin");
+  const handSec = document.getElementById("handSec");
   if(handHour) handHour.setAttribute("transform", `rotate(${hourDeg} 100 100)`);
   if(handMin) handMin.setAttribute("transform", `rotate(${minDeg} 100 100)`);
+  if(handSec) handSec.setAttribute("transform", `rotate(${secDeg} 100 100)`);
 
   updateDaybar(now);
 }
@@ -644,7 +555,7 @@ async function fetchNews(){
       if(!res.ok) continue;
       const text = await res.text();
       const xml = new DOMParser().parseFromString(text, "application/xml");
-      const items = Array.from(xml.querySelectorAll("item")).slice(0,6).map(it=>({
+      const items = Array.from(xml.querySelectorAll("item")).slice(0,10).map(it=>({
         title: it.querySelector("title")?.textContent?.trim() || "",
         desc: (it.querySelector("description")?.textContent || "").replace(/<[^>]+>/g,"").trim(),
         pubDate: it.querySelector("pubDate")?.textContent || "",
@@ -653,6 +564,7 @@ async function fetchNews(){
       if(items.length){
         state.news = items;
         state.newsFetched = new Date();
+        state.newsIndex = 0;
         break;
       }
     }catch(e){ console.warn("news fetch failed via one proxy", e); }
@@ -661,15 +573,15 @@ async function fetchNews(){
 }
 
 /* =========================================================
-   カルーセル (スタイル1)
+   カルーセル (スタイル1: News / EarthQuake / Weather)
 ========================================================= */
 let carIndex = 0, carTimer = null;
+const CARD_ORDER = ["news","quake","weather"];
 function cardSlideHtml(kind){
   if(kind==="news") return `<div class="card-slide">${renderNewsCard()}</div>`;
   if(kind==="quake") return `<div class="card-slide">${renderQuakeCard()}</div>`;
-  if(kind==="weather") return `<div class="card-slide">${renderWeatherCardCompact()}</div>`;
+  if(kind==="weather") return `<div class="card-slide">${renderWeatherCard()}</div>`;
 }
-const CARD_ORDER = ["news","quake","weather"];
 function buildCarousel(){
   const track = document.getElementById("cardTrack");
   track.innerHTML = CARD_ORDER.map(cardSlideHtml).join("");
@@ -677,8 +589,8 @@ function buildCarousel(){
   dots.innerHTML = CARD_ORDER.map((_,i)=>`<div class="dot${i===carIndex?" active":""}" data-i="${i}"></div>`).join("");
   positionCarousel();
   dots.querySelectorAll(".dot").forEach(d=>d.addEventListener("click", ()=>{ carIndex = +d.dataset.i; positionCarousel(); resetCarTimer(); }));
-  const weatherSlide = track.children[2];
-  if(weatherSlide) weatherSlide.querySelector(".weather-card .card-body")?.addEventListener("click", openWeatherDetail);
+  wireNewsCardEvents();
+  wireWeatherCardEvents();
 }
 function positionCarousel(){
   const track = document.getElementById("cardTrack");
@@ -687,14 +599,37 @@ function positionCarousel(){
 }
 function carNext(){ carIndex = (carIndex+1)%CARD_ORDER.length; positionCarousel(); }
 function carPrev(){ carIndex = (carIndex-1+CARD_ORDER.length)%CARD_ORDER.length; positionCarousel(); }
-function resetCarTimer(){ clearInterval(carTimer); carTimer = setInterval(carNext, 7000); }
+function resetCarTimer(){ clearInterval(carTimer); carTimer = setInterval(carNext, 8000); }
 document.getElementById("carLeft").addEventListener("click", ()=>{ carPrev(); resetCarTimer(); });
 document.getElementById("carRight").addEventListener("click", ()=>{ carNext(); resetCarTimer(); });
 document.getElementById("carLeft").innerHTML = svgWrap("chevL");
 document.getElementById("carRight").innerHTML = svgWrap("chevR");
 
+/* ---- 左右スワイプ(カード切替) / ニュースカードのみ上下スワイプ(記事切替) ---- */
+(function setupSwipe(){
+  const el = document.getElementById("cardCarousel");
+  let drag = null;
+  el.addEventListener("pointerdown", (e)=>{
+    drag = {x:e.clientX, y:e.clientY, id:e.pointerId};
+  });
+  window.addEventListener("pointerup", (e)=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag = null;
+    const absX = Math.abs(dx), absY = Math.abs(dy);
+    if(absX < 35 && absY < 35) return; // tap扱い、既存のclickハンドラに任せる
+    if(absX > absY){
+      if(dx < 0) carNext(); else carPrev();
+      resetCarTimer();
+    } else if(CARD_ORDER[carIndex] === "news"){
+      if(dy < 0) newsNext(); else newsPrev();
+    }
+  });
+  window.addEventListener("pointercancel", ()=>{ drag = null; });
+})();
+
 /* =========================================================
-   カード描画
+   カード描画: News (縦スワイプで全件ナビゲーション)
 ========================================================= */
 function renderNewsCard(){
   const items = state.news;
@@ -703,19 +638,82 @@ function renderNewsCard(){
     return `<div class="card news-card"><div class="card-hdr"><span>News</span><span class="updated">${svgWrap("clock")}${t}</span></div>
     <div class="card-body"><div class="qk-empty">ニュースを取得できませんでした</div><div class="deco-icon">${svgWrap("paperPencil")}</div></div></div>`;
   }
-  const list = items.slice(1,5).map(n=>`<li>${escapeHtml(n.title)}</li>`).join("");
-  const top = items[0];
-  return `<div class="card news-card"><div class="card-hdr"><span>News</span><span class="updated">${svgWrap("clock")}${t}</span></div>
-  <div class="card-body">
-    <ul class="news-list">${list}</ul>
-    <div class="news-headline">${escapeHtml(top.title)}</div>
-    ${top.desc ? `<div class="news-sub">${escapeHtml(top.desc)}</div>` : ""}
-    <div class="deco-icon">${svgWrap("paperPencil")}</div>
-  </div></div>`;
+  if(state.newsIndex >= items.length) state.newsIndex = 0;
+  const dots = items.map((_,i)=>`<div class="news-dot${i===state.newsIndex?" active":""}" data-i="${i}"></div>`).join("");
+  const slides = items.map(n=>`<div class="news-article-slide">
+      <div class="news-headline">${escapeHtml(n.title)}</div>
+      ${n.desc ? `<div class="news-sub">${escapeHtml(n.desc)}</div>` : ""}
+    </div>`).join("");
+  return `<div class="card news-card">
+    <div class="card-hdr"><span>News</span><span class="updated">${svgWrap("clock")}${t}</span></div>
+    <div class="card-body">
+      <div class="news-count">${state.newsIndex+1} / ${items.length}</div>
+      <div class="news-dots" id="newsDots">${dots}</div>
+      <div class="news-article-track" id="newsTrack" style="transform:translateY(-${state.newsIndex*100}%)">${slides}</div>
+      <div class="deco-icon">${svgWrap("paperPencil")}</div>
+    </div>
+  </div>`;
+}
+function newsGoto(i){
+  if(!state.news.length) return;
+  state.newsIndex = (i+state.news.length)%state.news.length;
+  const track = document.getElementById("newsTrack");
+  if(track) track.style.transform = `translateY(-${state.newsIndex*100}%)`;
+  document.querySelectorAll("#newsDots .news-dot").forEach((d,idx)=>d.classList.toggle("active", idx===state.newsIndex));
+  const cnt = document.querySelector(".news-count");
+  if(cnt) cnt.textContent = `${state.newsIndex+1} / ${state.news.length}`;
+}
+function newsNext(){ newsGoto(state.newsIndex+1); }
+function newsPrev(){ newsGoto(state.newsIndex-1); }
+function wireNewsCardEvents(){
+  document.querySelectorAll("#newsDots .news-dot").forEach(d=>{
+    d.addEventListener("click", ()=> newsGoto(+d.dataset.i));
+  });
 }
 
-function renderWeatherCardCompact(){
-  const w = state.weather;
+/* =========================================================
+   カード描画: Weather (常時詳細表示 + 下部タブ)
+========================================================= */
+function findHourlyStartIndex(times){
+  const now = new Date();
+  for(let i=0;i<times.length;i++){ if(new Date(times[i]) >= now) return i; }
+  return 0;
+}
+function weatherSubHtml(w, a){
+  if(state.weatherTab === "air"){
+    const cu = a && a.current ? a.current : {};
+    return `<div class="aq-grid">
+      <div class="aq-item">${svgWrap("sun")}UV<b>${cu.uv_index ?? "-"}</b></div>
+      <div class="aq-item">${svgWrap("molecule")}CO<b>${cu.carbon_monoxide ?? "-"}</b></div>
+      <div class="aq-item">${svgWrap("dust")}PM2.5<b>${cu.pm2_5 ?? "-"}</b></div>
+      <div class="aq-item">${svgWrap("molecule")}NO2<b>${cu.nitrogen_dioxide ?? "-"}</b></div>
+      <div class="aq-item">${svgWrap("dust")}ダスト<b>${cu.dust ?? "-"}</b></div>
+      <div class="aq-item">${svgWrap("molecule")}オゾン<b>${cu.ozone ?? "-"}</b></div>
+    </div>`;
+  }
+  const key = state.weatherTab === "hourly15" ? "minutely_15" : "hourly";
+  const src = w[key];
+  if(!src || !src.time) return `<div class="qk-empty" style="padding:6px 0;">時間別データを取得できませんでした</div>`;
+  const startIdx = findHourlyStartIndex(src.time);
+  const count = state.weatherTab === "hourly15" ? 8 : 7;
+  const cols = [];
+  for(let i=0;i<count;i++){
+    const idx = startIdx+i;
+    if(idx>=src.time.length) break;
+    const d = new Date(src.time[idx]);
+    const label = i===0 ? "いま" : (state.weatherTab==="hourly15" ? (d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")) : (d.getHours()+"時"));
+    const hInfo = wxInfo(src.weather_code[idx]);
+    cols.push(`<div class="wh-col">
+      <div class="wh-time">${label}</div>
+      <span class="wh-icon" style="color:#ffb238">${svgWrap(hInfo.icon)}</span>
+      <div class="wh-temp">${Math.round(src.temperature_2m[idx])}°C</div>
+      <div class="wh-precip">${svgWrap("drop")}${src.precipitation[idx] ?? 0}mm</div>
+    </div>`);
+  }
+  return `<div class="wdetail-hourly">${cols.join("")}</div>`;
+}
+function renderWeatherCard(){
+  const w = state.weather, a = state.air;
   const t = state.weatherFetched ? fmtHM(state.weatherFetched) : "--:--";
   if(!w || !w.current){
     return `<div class="card weather-card"><div class="card-hdr"><span>Weather</span><span class="updated">${svgWrap("clock")}${t}</span></div>
@@ -725,23 +723,47 @@ function renderWeatherCardCompact(){
   const info = wxInfo(cur.weather_code);
   const hi = Math.round(w.daily.temperature_2m_max[0]);
   const lo = Math.round(w.daily.temperature_2m_min[0]);
-  return `<div class="card weather-card"><div class="card-hdr"><span>Weather</span><span class="updated">${svgWrap("clock")}${t}</span></div>
-  <div class="card-body">
-    <div class="wx-top">
-      <div class="wx-tile" style="background:${wxTileColor(info.icon)}"><span style="color:#fff;display:flex">${svgWrap(info.icon)}</span></div>
-      <div><div class="wx-temp">${Math.round(cur.temperature_2m)}°C</div><div class="wx-city">${escapeHtml(CFG.city)}</div></div>
+  return `<div class="card weather-card">
+    <div class="card-hdr"><span>Weather</span><span class="updated">${svgWrap("clock")}${t}</span></div>
+    <div class="card-body">
+      <div class="wx-top">
+        <div class="wx-tile" style="background:${wxTileColor(info.icon)}"><span style="color:#fff;display:flex">${svgWrap(info.icon)}</span></div>
+        <div><div class="wx-temp">${Math.round(cur.temperature_2m)}°C</div><div class="wx-city">${escapeHtml(CFG.city)}</div></div>
+        <div class="wx-hilo">
+          <span class="wx-hi">${svgWrap("thermoHi")}${hi}°C</span>
+          <span class="wx-lo">${svgWrap("thermoLo")}${lo}°C</span>
+        </div>
+      </div>
+      <div class="wx-mini">
+        <span>${svgWrap("body")}体感 ${Math.round(cur.apparent_temperature)}°C</span>
+        <span>${svgWrap("drop")}降水 ${cur.precipitation ?? 0}mm</span>
+        <span>${svgWrap("wind")}風速 ${windDirLabel(cur.wind_direction_10m)}より ${cur.wind_speed_10m}m/s</span>
+      </div>
+      <div class="wx-sub" id="wxSub">${weatherSubHtml(w,a)}</div>
+      <div class="wx-tabs" id="wxTabs">
+        <button data-tab="hourly15" class="${state.weatherTab==="hourly15"?"active":""}">15分ごと</button>
+        <button data-tab="hourly" class="${state.weatherTab==="hourly"?"active":""}">1時間ごと</button>
+        <button data-tab="air" class="${state.weatherTab==="air"?"active":""}">天気の詳細</button>
+      </div>
     </div>
-    <div class="wx-hilo">
-      <span class="wx-hi">${svgWrap("thermoHi")}最高 ${hi}°C</span>
-      <span class="wx-lo">${svgWrap("thermoLo")}最低 ${lo}°C</span>
-    </div>
-    <div class="wx-mini">
-      <span>${svgWrap("drop")}降水 ${cur.precipitation ?? 0}mm</span>
-      <span>${svgWrap("wind")}風速 ${windDirLabel(cur.wind_direction_10m)}より ${cur.wind_speed_10m}m/s</span>
-    </div>
-  </div></div>`;
+  </div>`;
+}
+function wireWeatherCardEvents(){
+  const tabs = document.getElementById("wxTabs");
+  if(!tabs) return;
+  tabs.querySelectorAll("button").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      state.weatherTab = b.dataset.tab;
+      tabs.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b));
+      const sub = document.getElementById("wxSub");
+      if(sub) sub.innerHTML = weatherSubHtml(state.weather, state.air);
+    });
+  });
 }
 
+/* =========================================================
+   カード描画: EarthQuake
+========================================================= */
 function quakeScaleInfo(v){
   const map = {
     10:{n:"1",c:"#8fb3cf",dark:true}, 20:{n:"2",c:"#68c0e8",dark:true}, 30:{n:"3",c:"#4cd137",dark:true},
@@ -759,7 +781,7 @@ function renderQuakeCard(){
   }
   const q = list[0].earthquake;
   const info = quakeScaleInfo(q.maxScale);
-  const areas = (list[0].points||[]).slice(0,6).map(p=>p.addr).join("、") || "情報なし";
+  const areas = (list[0].points||[]).slice(0,8).map(p=>p.addr).join("、") || "情報なし";
   return `<div class="card quake-card"><div class="card-hdr"><span>EarthQuake</span><span class="updated">${svgWrap("clock")}${t}</span></div>
   <div class="card-body">
     <div class="qk-row">
@@ -797,7 +819,6 @@ function renderWeatherStrip(){
     <span class="wxs-stat">${svgWrap("drop")}降水 <b>${cur.precipitation ?? 0}mm</b></span>
     <span class="wxs-stat">${svgWrap("wind")}風速 <b>${windDirLabel(cur.wind_direction_10m)}より ${cur.wind_speed_10m}m/s</b></span>
   `;
-  el.onclick = openWeatherDetail;
 }
 
 const TICKER_ITEMS = ["news","quake"];
@@ -805,13 +826,11 @@ let tickerIndex = 0, tickerTimer = null;
 function tickerContent(kind){
   if(kind==="news"){
     const n = state.news[0];
-    return {icon:"news", label:"news", text:n?n.title:"取得中...", sub:""};
+    return {icon:"news", label:"news", text:n?n.title:"取得中..."};
   }
-  if(kind==="quake"){
-    const q = state.quakeList[0];
-    if(!q) return {icon:"quake", label:"quake", text:"取得中...", sub:""};
-    return {icon:"quake", label:"quake", text:`震度${quakeScaleInfo(q.earthquake.maxScale).n} ${q.earthquake.hypocenter.name}`, sub:q.earthquake.time};
-  }
+  const q = state.quakeList[0];
+  if(!q) return {icon:"quake", label:"quake", text:"取得中..."};
+  return {icon:"quake", label:"quake", text:`震度${quakeScaleInfo(q.earthquake.maxScale).n} ${q.earthquake.hypocenter.name}`};
 }
 function renderTicker(){
   const bar = document.getElementById("tickerBar");
@@ -820,109 +839,15 @@ function renderTicker(){
   bar.innerHTML = `
     <div class="ticker-chip">${svgWrap(c.icon)}<span>${c.label}</span></div>
     <div class="ticker-text-wrap"><div class="ticker-text active">${escapeHtml(c.text)}</div></div>
-    ${c.sub?`<div class="ticker-sub">${escapeHtml(c.sub)}</div>`:""}
   `;
 }
 function tickerNext(){ tickerIndex++; renderTicker(); }
 function startTicker(){ clearInterval(tickerTimer); renderTicker(); tickerTimer = setInterval(tickerNext, 6000); }
 
 /* =========================================================
-   天気詳細モーダル
-========================================================= */
-function openWeatherDetail(){
-  state.wdetailTab = "hourly";
-  renderWeatherDetail();
-  document.getElementById("wdetailOverlay").classList.add("show");
-}
-function closeWeatherDetail(){ document.getElementById("wdetailOverlay").classList.remove("show"); }
-
-function findHourlyStartIndex(times){
-  const now = new Date();
-  for(let i=0;i<times.length;i++){ if(new Date(times[i]) >= now) return Math.max(0,i-0); }
-  return 0;
-}
-function renderWeatherDetail(){
-  const box = document.getElementById("wdetailContent");
-  const w = state.weather, a = state.air;
-  const t = state.weatherFetched ? fmtHM(state.weatherFetched) : "--:--";
-  if(!w || !w.current){
-    box.innerHTML = `<div class="wdetail-hdr"><span>Weather</span></div><div class="wdetail-body"><div class="qk-empty">天気情報を取得できませんでした</div></div>`;
-    return;
-  }
-  const cur = w.current;
-  const info = wxInfo(cur.weather_code);
-  const hi = Math.round(w.daily.temperature_2m_max[0]);
-  const lo = Math.round(w.daily.temperature_2m_min[0]);
-
-  let bodyHtml = "";
-  if(state.wdetailTab === "air"){
-    const cu = a && a.current ? a.current : {};
-    bodyHtml = `<div class="aq-grid">
-      <div class="aq-item">${svgWrap("sun")}UV<b>${cu.uv_index ?? "-"}</b></div>
-      <div class="aq-item">${svgWrap("molecule")}CO<b>${cu.carbon_monoxide ?? "-"}</b></div>
-      <div class="aq-item">${svgWrap("dust")}PM2.5<b>${cu.pm2_5 ?? "-"}</b></div>
-      <div class="aq-item">${svgWrap("molecule")}NO2<b>${cu.nitrogen_dioxide ?? "-"}</b></div>
-      <div class="aq-item">${svgWrap("dust")}ダスト<b>${cu.dust ?? "-"}</b></div>
-      <div class="aq-item">${svgWrap("molecule")}オゾン<b>${cu.ozone ?? "-"}</b></div>
-    </div>`;
-  } else {
-    const key = state.wdetailTab === "hourly15" ? "minutely_15" : "hourly";
-    const src = w[key];
-    if(src && src.time){
-      const startIdx = findHourlyStartIndex(src.time);
-      const cols = [];
-      const count = state.wdetailTab === "hourly15" ? 8 : 7;
-      for(let i=0;i<count;i++){
-        const idx = startIdx+i;
-        if(idx>=src.time.length) break;
-        const d = new Date(src.time[idx]);
-        const label = i===0 ? "いま" : (state.wdetailTab==="hourly15" ? (d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")) : (d.getHours()+"時"));
-        const hInfo = wxInfo(src.weather_code[idx]);
-        cols.push(`<div class="wh-col">
-          <div class="wh-time">${label}</div>
-          <span class="wh-icon" style="color:#ffb238">${svgWrap(hInfo.icon)}</span>
-          <div class="wh-temp">${Math.round(src.temperature_2m[idx])}°C</div>
-          <div class="wh-precip">${svgWrap("drop")}${src.precipitation[idx] ?? 0}mm</div>
-        </div>`);
-      }
-      bodyHtml = `<div class="wdetail-hourly">${cols.join("")}</div>`;
-    } else {
-      bodyHtml = `<div class="qk-empty">時間別データを取得できませんでした</div>`;
-    }
-  }
-
-  box.innerHTML = `
-    <div class="wdetail-hdr"><span>Weather</span><span class="updated">${svgWrap("clock")}${t}<button class="wdetail-close" id="wdetailCloseBtn">${svgWrap("close")}</button></span></div>
-    <div class="wdetail-body">
-      <div class="wdetail-card">
-        <div class="wdetail-top">
-          <div class="wdetail-tile" style="background:${wxTileColor(info.icon)}"><span style="color:#fff;display:flex">${svgWrap(info.icon)}</span></div>
-          <div><div class="wdetail-city">${escapeHtml(CFG.city)}</div><div class="wdetail-temp">${Math.round(cur.temperature_2m)}°C</div></div>
-          <div class="wdetail-hilo"><span class="wxs-hi">${svgWrap("thermoHi")}最高 ${hi}°C</span><span class="wxs-lo">${svgWrap("thermoLo")}最低 ${lo}°C</span></div>
-          <div class="wdetail-stats">
-            <span>${svgWrap("body")}体感 ${Math.round(cur.apparent_temperature)}°C</span>
-            <span>${svgWrap("drop")}降水 ${cur.precipitation ?? 0}mm</span>
-            <span>${svgWrap("wind")}風速 ${windDirLabel(cur.wind_direction_10m)}より ${cur.wind_speed_10m}m/s</span>
-          </div>
-        </div>
-        ${bodyHtml}
-        <div class="wdetail-tabs">
-          <button data-tab="hourly15" class="${state.wdetailTab==="hourly15"?"active":""}">15分ごと</button>
-          <button data-tab="hourly" class="${state.wdetailTab==="hourly"?"active":""}">1時間ごと</button>
-          <button data-tab="air" class="${state.wdetailTab==="air"?"active":""}">天気の詳細</button>
-        </div>
-      </div>
-    </div>
-  `;
-  box.querySelector("#wdetailCloseBtn").addEventListener("click", closeWeatherDetail);
-  box.querySelectorAll(".wdetail-tabs button").forEach(b=>b.addEventListener("click", ()=>{ state.wdetailTab = b.dataset.tab; renderWeatherDetail(); }));
-}
-
-/* =========================================================
    緊急地震速報 (EEW) フルスクリーン警報
 ========================================================= */
 function parseWolfxTime(str){
-  // "2026/04/02 01:00:15" (JST, no offset info) -> Date
   if(!str) return null;
   const m = str.match(/(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
   if(!m) return null;
@@ -984,7 +909,6 @@ function renderAll(){
   } else {
     renderWeatherStrip();
   }
-  if(document.getElementById("wdetailOverlay").classList.contains("show")) renderWeatherDetail();
   renderTicker();
 }
 function escapeHtml(s){
@@ -1034,36 +958,46 @@ document.getElementById("gridOverlay").addEventListener("click", (e)=>{ if(e.tar
 document.querySelectorAll(".grid-menu-item[data-jump]").forEach(el=>{
   el.addEventListener("click", ()=>{
     document.getElementById("gridOverlay").classList.remove("show");
-    if(CFG.style==="style-1"){ carIndex = +el.dataset.jump; positionCarousel(); resetCarTimer(); }
+    if(CFG.style!=="style-1"){ CFG.style="style-1"; saveCfg(); applyStyle(); }
+    carIndex = +el.dataset.jump; buildCarousel();
   });
 });
 document.getElementById("miWeatherDetail").addEventListener("click", ()=>{
   document.getElementById("gridOverlay").classList.remove("show");
-  openWeatherDetail();
+  if(CFG.style!=="style-1"){ CFG.style="style-1"; saveCfg(); }
+  applyStyle();
+  carIndex = 2; state.weatherTab = "air";
+  buildCarousel();
 });
 
-document.getElementById("wdetailOverlay").addEventListener("click", (e)=>{ if(e.target.id==="wdetailOverlay") closeWeatherDetail(); });
-
-document.getElementById("citySearchBtn").addEventListener("click", async ()=>{
-  const q = document.getElementById("cityInput").value.trim();
-  if(!q) return;
-  const results = document.getElementById("geoResults");
-  results.innerHTML = `<div class="geo-item">検索中...</div>`;
-  try{
-    const data = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=ja&format=json`);
-    if(!data.results || !data.results.length){ results.innerHTML = `<div class="geo-item">見つかりませんでした</div>`; return; }
-    results.innerHTML = data.results.map((r,i)=>`<div class="geo-item" data-i="${i}"><span>${escapeHtml(r.name)}</span><span>${escapeHtml(r.admin1||"")} ${escapeHtml(r.country||"")}</span></div>`).join("");
-    results.querySelectorAll(".geo-item[data-i]").forEach(el=>{
-      el.addEventListener("click", ()=>{
-        const r = data.results[+el.dataset.i];
-        CFG.lat = r.latitude; CFG.lon = r.longitude; CFG.city = r.name;
-        saveCfg();
-        document.getElementById("curLocName").textContent = CFG.city;
-        results.innerHTML = "";
-        fetchWeather();
-      });
+/* ---- 都市名オートコンプリート ---- */
+let geoDebounce = null;
+function renderGeoResults(results){
+  const box = document.getElementById("geoResults");
+  if(!results || !results.length){ box.innerHTML = ""; return; }
+  box.innerHTML = results.map((r,i)=>`<div class="geo-item" data-i="${i}"><span>${escapeHtml(r.name)}</span><span>${escapeHtml(r.admin1||"")} ${escapeHtml(r.country||"")}</span></div>`).join("");
+  box.querySelectorAll(".geo-item[data-i]").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const r = results[+el.dataset.i];
+      CFG.lat = r.latitude; CFG.lon = r.longitude; CFG.city = r.name;
+      saveCfg();
+      document.getElementById("curLocName").textContent = CFG.city;
+      document.getElementById("cityInput").value = "";
+      box.innerHTML = "";
+      fetchWeather();
     });
-  }catch(e){ results.innerHTML = `<div class="geo-item">検索に失敗しました</div>`; }
+  });
+}
+document.getElementById("cityInput").addEventListener("input", (e)=>{
+  const q = e.target.value.trim();
+  clearTimeout(geoDebounce);
+  if(q.length < 1){ document.getElementById("geoResults").innerHTML = ""; return; }
+  geoDebounce = setTimeout(async ()=>{
+    try{
+      const data = await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=ja&format=json`);
+      renderGeoResults(data.results || []);
+    }catch(err){ /* ignore */ }
+  }, 350);
 });
 
 document.getElementById("useGeoBtn").addEventListener("click", ()=>{
