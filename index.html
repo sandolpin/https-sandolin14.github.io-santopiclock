@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スマートクロック & 防災・天気ボード</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    },
+                    colors: {
+                        darkbg: '#121212',
+                        cardbg: '#1E1E1E',
+                        weatherOrange: '#E65100',
+                        quakeRed: '#B71C1C',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar for horizontal containers */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.15);
+        }
+        .quake-glow {
+            box-shadow: 0 0 20px rgba(220, 38, 38, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-4 font-sans">
+
+    <div id="app" class="w-full max-w-5xl bg-[#141414] border border-zinc-800 rounded-2xl p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+        
+        <!-- ================= TOP SUN/MOON TIMELINE ================= -->
+        <div class="w-full mb-6 text-xs text-zinc-400">
+            <div class="flex justify-between items-center mb-1 font-medium px-1">
+                <span id="sunrise-time">18:46</span>
+                <span id="sunset-time">05:35</span>
+            </div>
+            <div class="relative w-full h-3 bg-zinc-800/80 rounded-full flex items-center px-1">
+                <!-- Dashed line background -->
+                <div class="absolute inset-x-2 border-b-2 border-dashed border-zinc-600/60 top-1/2 -translate-y-1/2"></div>
+                <!-- Active Progress Line -->
+                <div id="timeline-progress" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 rounded-full" style="width: 25%;"></div>
+                <!-- Sun/Moon Marker -->
+                <div id="timeline-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 transition-all duration-500" style="left: 25%;">
+                    <div class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-amber-300 text-xs shadow-md">
+                        <i id="timeline-icon" class="fa-solid fa-moon"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= STYLE 1 LAYOUT ================= -->
+        <div id="style1-container" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Left Side: Controls + Clock (Style 1) -->
+            <div class="md:col-span-5 flex flex-col justify-between bg-black/40 p-4 rounded-xl border border-zinc-800/50">
+                <!-- Top controls -->
+                <div class="flex items-center space-x-3 mb-2 text-zinc-400">
+                    <button id="open-settings-btn-1" class="hover:text-white transition p-1">
+                        <i class="fa-solid fa-gear text-xl"></i>
+                    </button>
+                    <button id="toggle-style-btn-1" class="hover:text-white transition p-1" title="スタイル切替">
+                        <i class="fa-solid fa-border-all text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Canvas Analog Clock -->
+                <div class="flex justify-center my-2">
+                    <canvas id="analog-clock-1" width="220" height="220" class="max-w-full"></canvas>
+                </div>
+
+                <!-- Digital Clock & Date -->
+                <div class="text-center mt-2">
+                    <div class="text-4xl sm:text-5xl font-bold tracking-tight font-mono">
+                        <span id="digital-time-1">19:51</span><span class="text-2xl sm:text-3xl font-normal text-zinc-300">:<span id="digital-sec-1">18</span></span>
+                    </div>
+                    <div id="digital-date-1" class="text-zinc-400 text-sm mt-1">
+                        2026.8/12 (水)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Dynamic Content Card Carousel (Style 1) -->
+            <div class="md:col-span-7 flex flex-col justify-between">
+                
+                <!-- CAROUSEL CARDS -->
+                <div class="relative overflow-hidden rounded-xl bg-[#1C1C1E] border border-zinc-800 min-h-[340px] flex flex-col">
+                    
+                    <!-- NEWS CARD -->
+                    <div id="card-news" class="carousel-card hidden flex-col h-full">
+                        <div class="bg-gradient-to-r from-blue-900/80 to-slate-900 px-4 py-3 flex justify-between items-center border-b border-zinc-800">
+                            <span class="font-bold text-lg text-blue-200">News</span>
+                            <span id="news-update-time" class="text-xs text-zinc-400 flex items-center gap-1">
+                                <i class="fa-regular fa-clock"></i> <span class="news-time-str">18:40</span>
+                            </span>
+                        </div>
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div id="news-main-item" class="bg-zinc-800/60 p-4 rounded-xl border border-zinc-700/50 flex justify-between items-start gap-4 cursor-pointer hover:bg-zinc-800 transition">
+                                <div>
+                                    <h3 id="news-title" class="font-bold text-lg sm:text-xl text-zinc-100 leading-snug mb-2">
+                                        広い範囲で大気不安定 関東では危険警報も
+                                    </h3>
+                                    <p id="news-desc" class="text-xs sm:text-sm text-zinc-400 line-clamp-3">
+                                        台風15号は、熱帯低気圧に変わりましたが、湿った空気の影響で関東では...
+                                    </p>
+                                </div>
+                                <div class="text-zinc-500 text-4xl opacity-40 shrink-0">
+                                    <i class="fa-solid fa-newspaper"></i>
+                                </div>
+                            </div>
+
+                            <!-- Sub news list -->
+                            <div id="news-sub-list" class="space-y-2 mt-3">
+                                <!-- Dynamic Sub News Inserted Here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WEATHER CARD -->
+                    <div id="card-weather" class="carousel-card flex flex-col h-full">
+                        <!-- Card Header -->
+                        <div class="bg-gradient-to-r from-[#A84300] to-[#5C2300] px-4 py-2.5 flex justify-between items-center shadow-md">
+                            <span class="font-bold text-xl text-orange-100 tracking-wide">Weather</span>
+                            <span class="text-xs text-orange-200/80 flex items-center gap-1">
+                                <i class="fa-regular fa-clock"></i> <span class="current-time-short">19:51</span>
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-4 bg-[#231810] flex-1 flex flex-col justify-between">
+                            <!-- Weather Main Summary Panel -->
+                            <div class="bg-[#382415] rounded-2xl p-4 border border-orange-900/40 shadow-inner">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <!-- Weather Icon & City & Temp -->
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-white text-3xl shadow-lg border border-amber-300/30">
+                                            <i id="weather-main-icon" class="fa-solid fa-sun"></i>
+                                        </div>
+                                        <div>
+                                            <div id="weather-city-name" class="text-zinc-300 text-sm font-medium">前橋市</div>
+                                            <div class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                                                <span id="weather-current-temp">24</span><span class="text-xl sm:text-2xl font-normal">°C</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Max / Min Temp -->
+                                    <div class="text-xs sm:text-sm space-y-1 font-medium">
+                                        <div class="flex items-center gap-1">
+                                            <i class="fa-solid fa-temperature-arrow-up text-red-400"></i>
+                                            <span class="text-red-400">最高</span>
+                                            <span id="weather-max-temp" class="text-red-400 text-base sm:text-lg font-bold">32°C</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <i class="fa-solid fa-temperature-arrow-down text-sky-400"></i>
+                                            <span class="text-sky-400">最低</span>
+                                            <span id="weather-min-temp" class="text-sky-400 text-base sm:text-lg font-bold">22°C</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Apparent Temp, Rain, Wind -->
+                                    <div class="text-xs sm:text-sm space-y-1 text-zinc-300 border-l border-orange-900/60 pl-3">
+                                        <div class="flex items-center gap-2">
+                                            <i class="fa-solid fa-user text-zinc-400"></i>
+                                            <span>体感 <span id="weather-feels-like">26°C</span></span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i class="fa-solid fa-droplet text-sky-400"></i>
+                                            <span>降水 <span id="weather-precip">0mm</span></span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <i class="fa-solid fa-wind text-zinc-400"></i>
+                                            <span>風速 <span id="weather-wind">南より 15.7m/s</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Tab Content Slot (Forecast or Details) -->
+                                <div id="weather-tab-content" class="mt-4 pt-3 border-t border-orange-900/40">
+                                    <!-- Content populated dynamically by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Weather Bottom Tab Switcher -->
+                            <div class="flex items-center gap-2 text-xs text-zinc-400 mt-3 pt-2 font-medium">
+                                <button id="w-tab-15min" class="w-tab-btn px-3 py-1 rounded-md transition hover:text-white">15分ごと</button>
+                                <span class="text-zinc-600">|</span>
+                                <button id="w-tab-1hour" class="w-tab-btn active px-3 py-1 rounded-md bg-zinc-700/80 text-white transition">1時間ごと</button>
+                                <span class="text-zinc-600">|</span>
+                                <button id="w-tab-details" class="w-tab-btn px-3 py-1 rounded-md transition hover:text-white">天気の詳細</button>
+                                <span class="text-zinc-600">|</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EARTHQUAKE CARD -->
+                    <div id="card-earthquake" class="carousel-card hidden flex-col h-full">
+                        <!-- Card Header -->
+                        <div class="bg-gradient-to-r from-[#990000] to-[#4A0000] px-4 py-2.5 flex justify-between items-center shadow-md">
+                            <span class="font-bold text-xl text-red-100 tracking-wide">EarthQuake</span>
+                            <span class="text-xs text-red-200/80 flex items-center gap-1">
+                                <i class="fa-regular fa-clock"></i> <span class="current-time-short">19:51</span>
+                            </span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="p-5 bg-[#1C1818] flex-1 flex flex-col justify-between">
+                            <div class="bg-[#2B2222] rounded-2xl p-5 border border-red-900/30">
+                                <div class="flex items-start gap-4">
+                                    <!-- Max Scale Box -->
+                                    <div class="text-center">
+                                        <div class="text-xs text-zinc-400 font-medium mb-1">最大震度</div>
+                                        <div id="eq-scale-box" class="w-16 h-16 sm:w-20 sm:h-20 bg-[#00FF00] text-black font-extrabold text-3xl sm:text-4xl rounded-2xl flex items-center justify-center shadow-lg border-2 border-white/20">
+                                            3
+                                        </div>
+                                    </div>
+
+                                    <!-- Earthquake Details -->
+                                    <div class="space-y-1.5 flex-1">
+                                        <div class="flex items-baseline gap-2">
+                                            <span class="text-xs text-zinc-400 w-16">発生時刻</span>
+                                            <span id="eq-time" class="text-xl font-bold text-zinc-100 font-mono">19:10ごろ</span>
+                                        </div>
+                                        <div class="flex items-baseline gap-2">
+                                            <span class="text-xs text-zinc-400 w-16">震源</span>
+                                            <span id="eq-hypocenter" class="text-lg font-bold text-zinc-100">熊本県熊本地方</span>
+                                        </div>
+                                        <div class="flex items-baseline gap-2">
+                                            <span class="text-xs text-zinc-400 w-16">深さ/規模</span>
+                                            <span id="eq-depth-mag" class="text-base font-semibold text-zinc-200 font-mono">10km / M3.9</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Intensity Tag and Cities -->
+                                <div class="mt-4 pt-3 border-t border-red-900/30 space-y-2">
+                                    <div>
+                                        <span id="eq-scale-badge" class="inline-block px-3 py-0.5 rounded-md text-xs font-bold border border-emerald-500 text-emerald-400 bg-emerald-950/40">
+                                            震度3
+                                        </span>
+                                    </div>
+                                    <div id="eq-areas" class="text-sm font-semibold text-zinc-300">
+                                        熊本西区、八代市
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-zinc-500 mt-2 flex justify-between items-center">
+                                <span>データ提供: P2P地震情報 API</span>
+                                <span id="eq-status-tag" class="text-emerald-400"><i class="fa-solid fa-circle text-[8px]"></i> 正常受信</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Carousel Nav Controls -->
+                <div class="flex justify-between items-center mt-3 px-2">
+                    <button id="carousel-prev" class="text-zinc-400 hover:text-white transition px-2 py-1">
+                        <i class="fa-solid fa-caret-left text-xl"></i>
+                    </button>
+                    <!-- Indicators -->
+                    <div class="flex items-center space-x-2">
+                        <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-zinc-600 transition-all" data-index="0"></button>
+                        <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white transition-all scale-125" data-index="1"></button>
+                        <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-zinc-600 transition-all" data-index="2"></button>
+                    </div>
+                    <button id="carousel-next" class="text-zinc-400 hover:text-white transition px-2 py-1">
+                        <i class="fa-solid fa-caret-right text-xl"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= STYLE 2 LAYOUT ================= -->
+        <div id="style2-container" class="hidden flex-col gap-6">
+            
+            <!-- Top Section: Clock & Quick Weather -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                
+                <!-- Left: Control + Analog Clock -->
+                <div class="md:col-span-4 flex items-center gap-3 bg-black/40 p-3 rounded-xl border border-zinc-800/50">
+                    <div class="flex flex-col space-y-2 text-zinc-400 shrink-0">
+                        <button id="open-settings-btn-2" class="hover:text-white transition p-1">
+                            <i class="fa-solid fa-gear text-lg"></i>
+                        </button>
+                        <button id="toggle-style-btn-2" class="hover:text-white transition p-1" title="スタイル切替">
+                            <i class="fa-solid fa-border-all text-lg"></i>
+                        </button>
+                    </div>
+                    <div class="flex-1 flex justify-center">
+                        <canvas id="analog-clock-2" width="160" height="160" class="max-w-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Right: Digital Clock & Weather Summary Header -->
+                <div class="md:col-span-8 flex flex-col justify-center space-y-3">
+                    <div class="flex justify-between items-baseline">
+                        <div>
+                            <div class="text-5xl sm:text-6xl font-bold font-mono tracking-tight">
+                                <span id="digital-time-2">19:51</span><span class="text-3xl font-normal text-zinc-400">:<span id="digital-sec-2">18</span></span>
+                            </div>
+                            <div id="digital-date-2" class="text-zinc-400 text-base mt-0.5">
+                                2026.8/12 (水)
+                            </div>
+                        </div>
+                        <button id="refresh-all-btn" class="text-zinc-500 hover:text-zinc-300 transition" title="データ更新">
+                            <i class="fa-solid fa-rotate-right text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Weather Banner Strip -->
+                    <div class="bg-[#2A1E14] border border-orange-900/50 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+                        <div class="flex items-center gap-2">
+                            <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-white text-xl shadow">
+                                <i id="s2-weather-icon" class="fa-solid fa-sun"></i>
+                            </div>
+                            <span id="s2-weather-temp" class="text-2xl font-bold">24°C</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs sm:text-sm">
+                            <span class="text-red-400">🌡️ 最高 <b id="s2-weather-max">32°C</b></span>
+                            <span class="text-sky-400">🌡️ 最低 <b id="s2-weather-min">22°C</b></span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs sm:text-sm text-zinc-300">
+                            <span>💧 降水 <b id="s2-weather-precip">0mm</b></span>
+                            <span>💨 風速 <b id="s2-weather-wind">南より 15.7m/s</b></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Section: Compact Interactive Info Bar -->
+            <div class="bg-[#222224] border border-zinc-700/60 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 shadow-xl">
+                <!-- Vertical/Horizontal Tab Switcher -->
+                <div class="flex sm:flex-col justify-start gap-1 border-b sm:border-b-0 sm:border-r border-zinc-700 pb-2 sm:pb-0 sm:pr-4 text-xs font-semibold shrink-0">
+                    <button id="s2-tab-news" class="s2-tab-btn text-left px-3 py-1 rounded text-white bg-zinc-700 transition">news</button>
+                    <button id="s2-tab-quake" class="s2-tab-btn text-left px-3 py-1 rounded text-zinc-400 hover:text-zinc-200 transition">earthquake</button>
+                    <button id="s2-tab-weather" class="s2-tab-btn text-left px-3 py-1 rounded text-zinc-400 hover:text-zinc-200 transition">weather</button>
+                </div>
+
+                <!-- Main Display Item -->
+                <div class="flex-1 flex flex-col justify-center">
+                    <h4 id="s2-bar-title" class="text-lg sm:text-xl font-bold text-zinc-100 truncate">
+                        広い範囲で大気不安定
+                    </h4>
+                    <p id="s2-bar-desc" class="text-xs sm:text-sm text-zinc-400 truncate mt-0.5">
+                        台風15号は、熱帯低気圧に変わりましたが、湿った空気の影響で関東では...
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-md w-full p-6 shadow-2xl text-zinc-200">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-zinc-800">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-400"></i> 設定
+                </h3>
+                <button id="close-settings-btn" class="text-zinc-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <!-- Style Select -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-2">表示スタイル</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="set-style-1" class="p-3 border rounded-xl text-center text-sm font-semibold transition border-blue-500 bg-blue-950/40 text-blue-200">
+                            スタイル 1
+                        </button>
+                        <button id="set-style-2" class="p-3 border rounded-xl text-center text-sm font-semibold transition border-zinc-700 hover:border-zinc-500">
+                            スタイル 2
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Location Select -->
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-2">観測地域 (天気用)</label>
+                    <select id="location-select" class="w-full bg-zinc-800 border border-zinc-700 rounded-xl p-2.5 text-sm focus:outline-none focus:border-blue-500">
+                        <option value="36.3894,139.0634,前橋市">前橋市 (群馬県)</option>
+                        <option value="35.6895,139.6917,東京都">東京都 (千代田区)</option>
+                        <option value="34.6937,135.5023,大阪市">大阪市</option>
+                        <option value="35.1815,136.9066,名古屋市">名古屋市</option>
+                        <option value="43.0621,141.3544,札幌市">札幌市</option>
+                        <option value="33.5902,130.4017,福岡市">福岡市</option>
+                        <option value="GPS">📍 現在地をGPS取得</option>
+                    </select>
+                </div>
+
+                <!-- Refresh Data Button -->
+                <div class="pt-2">
+                    <button id="manual-refresh-btn" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-medium py-2.5 rounded-xl transition flex items-center justify-center gap-2 border border-zinc-700">
+                        <i class="fa-solid fa-arrows-rotate"></i> 天気・地震情報を手動更新
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-zinc-800 text-right">
+                <button id="save-settings-btn" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-sm font-semibold transition">
+                    保存して閉じる
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- APP STATE ---
+        const state = {
+            styleMode: 1, // 1 or 2
+            currentCardIndex: 1, // 0: News, 1: Weather, 2: Earthquake (Style 1)
+            weatherTab: 'hourly', // '15min', 'hourly', 'details'
+            style2Tab: 'news', // 'news', 'earthquake', 'weather'
+            location: {
+                name: '前橋市',
+                lat: 36.3894,
+                lon: 139.0634
+            },
+            weatherData: null,
+            airQualityData: null,
+            earthquakeData: null,
+            newsData: [
+                {
+                    title: '広い範囲で大気不安定 関東では危険警報も',
+                    desc: '台風15号は、熱帯低気圧に変わりましたが、湿った空気の影響で関東では局地的に激しい雨が降るおそれがあります。',
+                    time: '18:40'
+                },
+                {
+                    title: '全国の主要都市で猛暑日続く 熱中症に警戒',
+                    desc: '太平洋高気圧の影響により各地で気温が上昇。こまめな水分補給が呼びかけられています。',
+                    time: '17:15'
+                }
+            ]
+        };
+
+        // --- DOM ELEMENTS ---
+        const elements = {
+            style1Container: document.getElementById('style1-container'),
+            style2Container: document.getElementById('style2-container'),
+            settingsModal: document.getElementById('settings-modal'),
+            cards: [
+                document.getElementById('card-news'),
+                document.getElementById('card-weather'),
+                document.getElementById('card-earthquake')
+            ],
+            dots: document.querySelectorAll('.carousel-dot'),
+            weatherTabContent: document.getElementById('weather-tab-content'),
+            
+            // Time Elements
+            digiTime1: document.getElementById('digital-time-1'),
+            digiSec1: document.getElementById('digital-sec-1'),
+            digiDate1: document.getElementById('digital-date-1'),
+            digiTime2: document.getElementById('digital-time-2'),
+            digiSec2: document.getElementById('digital-sec-2'),
+            digiDate2: document.getElementById('digital-date-2'),
+            
+            // Timeline
+            sunriseTime: document.getElementById('sunrise-time'),
+            sunsetTime: document.getElementById('sunset-time'),
+            timelineProgress: document.getElementById('timeline-progress'),
+            timelineMarker: document.getElementById('timeline-marker'),
+            timelineIcon: document.getElementById('timeline-icon'),
+
+            // Canvases
+            canvas1: document.getElementById('analog-clock-1'),
+            canvas2: document.getElementById('analog-clock-2')
+        };
+
+        // --- CLOCK & TIMELINE FUNCTIONS ---
+        function updateClocks() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            // Format date: YYYY.M/D (W)
+            const days = ['日', '月', '火', '水', '木', '金', '土'];
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const date = now.getDate();
+            const dayStr = days[now.getDay()];
+            const dateFormatted = `${year}.${month}/${date} (${dayStr})`;
+
+            // Digital Update
+            const timeStr = `${hours}:${minutes}`;
+            elements.digiTime1.textContent = timeStr;
+            elements.digiSec1.textContent = seconds;
+            elements.digiDate1.textContent = dateFormatted;
+
+            elements.digiTime2.textContent = timeStr;
+            elements.digiSec2.textContent = seconds;
+            elements.digiDate2.textContent = dateFormatted;
+
+            // Short current times in headers
+            document.querySelectorAll('.current-time-short').forEach(el => el.textContent = timeStr);
+
+            // Draw Analog Clocks
+            drawAnalogClock(elements.canvas1, now);
+            drawAnalogClock(elements.canvas2, now);
+
+            // Update Timeline Position
+            updateSunTimeline(now);
+        }
+
+        function drawAnalogClock(canvas, date) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const radius = width / 2;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Center origin
+            ctx.save();
+            ctx.translate(radius, radius);
+
+            // DialTicks
+            ctx.strokeStyle = '#ffffff';
+            for (let i = 0; i < 60; i++) {
+                const angle = (i * Math.PI) / 30;
+                ctx.beginPath();
+                if (i % 5 === 0) {
+                    ctx.lineWidth = 2.5;
+                    ctx.moveTo(Math.cos(angle) * (radius - 14), Math.sin(angle) * (radius - 14));
+                } else {
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(Math.cos(angle) * (radius - 8), Math.sin(angle) * (radius - 8));
+                }
+                ctx.lineTo(Math.cos(angle) * (radius - 4), Math.sin(angle) * (radius - 4));
+                ctx.stroke();
+            }
+
+            // Hands
+            const hr = date.getHours() % 12;
+            const min = date.getMinutes();
+            const sec = date.getSeconds();
+
+            // Hour Hand
+            const hrAngle = ((hr + min / 60) * Math.PI) / 6 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#ffffff';
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(hrAngle) * (radius * 0.45), Math.sin(hrAngle) * (radius * 0.45));
+            ctx.stroke();
+
+            // Minute Hand
+            const minAngle = ((min + sec / 60) * Math.PI) / 30 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#ffffff';
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(minAngle) * (radius * 0.7), Math.sin(minAngle) * (radius * 0.7));
+            ctx.stroke();
+
+            // Second Hand
+            const secAngle = (sec * Math.PI) / 30 - Math.PI / 2;
+            ctx.beginPath();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#e5e7eb';
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(secAngle) * (radius * 0.82), Math.sin(secAngle) * (radius * 0.82));
+            ctx.stroke();
+
+            // Center Pin
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function updateSunTimeline(now) {
+            // Minutes since midnight
+            const totalMins = now.getHours() * 60 + now.getMinutes();
+            const pct = Math.min(100, Math.max(0, (totalMins / 1440) * 100));
+
+            elements.timelineProgress.style.width = pct + '%';
+            elements.timelineMarker.style.left = pct + '%';
+
+            // Daytime / Nighttime check (approx 6:00 to 18:30)
+            const hour = now.getHours();
+            if (hour >= 6 && hour < 18) {
+                elements.timelineIcon.className = 'fa-solid fa-sun';
+                elements.timelineIcon.parentElement.className = 'w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center text-white text-xs shadow-md';
+            } else {
+                elements.timelineIcon.className = 'fa-solid fa-moon';
+                elements.timelineIcon.parentElement.className = 'w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-amber-300 text-xs shadow-md';
+            }
+        }
+
+        // --- API FETCHERS ---
+        async function fetchWeatherData() {
+            try {
+                const { lat, lon } = state.location;
+                // Open-Meteo Weather
+                const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation,weather_code&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=Asia%2FTokyo`;
+                
+                // Open-Meteo Air Quality
+                const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm2_5,dust,carbon_monoxide,nitrogen_dioxide,ozone,uv_index&timezone=Asia%2FTokyo`;
+
+                const [wRes, aqRes] = await Promise.all([
+                    fetch(wUrl).then(r => r.json()),
+                    fetch(aqUrl).then(r => r.json()).catch(() => null)
+                ]);
+
+                state.weatherData = wRes;
+                state.airQualityData = aqRes;
+
+                renderWeatherUI();
+            } catch (err) {
+                console.warn('Weather fetch fallback triggered', err);
+                renderWeatherMockData();
+            }
+        }
+
+        async function fetchEarthquakeData() {
+            try {
+                const res = await fetch('https://api.p2pquake.net/v2/history?codes=551&limit=1');
+                const data = await res.json();
+                if (data && data.length > 0) {
+                    state.earthquakeData = data[0];
+                    renderEarthquakeUI();
+                } else {
+                    renderEarthquakeMockData();
+                }
+            } catch (err) {
+                console.warn('Earthquake fetch fallback triggered', err);
+                renderEarthquakeMockData();
+            }
+        }
+
+        // --- UI RENDERERS ---
+        function renderWeatherUI() {
+            if (!state.weatherData || !state.weatherData.current) {
+                renderWeatherMockData();
+                return;
+            }
+
+            const cur = state.weatherData.current;
+            const daily = state.weatherData.daily;
+
+            // City name
+            document.getElementById('weather-city-name').textContent = state.location.name;
+
+            // Current Temp
+            const temp = Math.round(cur.temperature_2m);
+            document.getElementById('weather-current-temp').textContent = temp;
+            document.getElementById('s2-weather-temp').textContent = `${temp}°C`;
+
+            // Max / Min
+            const max = Math.round(daily.temperature_2m_max[0]);
+            const min = Math.round(daily.temperature_2m_min[0]);
+            document.getElementById('weather-max-temp').textContent = `${max}°C`;
+            document.getElementById('weather-min-temp').textContent = `${min}°C`;
+            document.getElementById('s2-weather-max').textContent = `${max}°C`;
+            document.getElementById('s2-weather-min').textContent = `${min}°C`;
+
+            // Apparent, Rain, Wind
+            const apparent = Math.round(cur.apparent_temperature);
+            document.getElementById('weather-feels-like').textContent = `${apparent}°C`;
+
+            const precip = cur.precipitation || 0;
+            document.getElementById('weather-precip').textContent = `${precip}mm`;
+            document.getElementById('s2-weather-precip').textContent = `${precip}mm`;
+
+            const windSpd = cur.wind_speed_10m.toFixed(1);
+            const windDirStr = getWindDirectionText(cur.wind_direction_10m);
+            const windText = `${windDirStr} ${windSpd}m/s`;
+            document.getElementById('weather-wind').textContent = windText;
+            document.getElementById('s2-weather-wind').textContent = windText;
+
+            // Sunrises/Sunsets
+            if (daily.sunrise && daily.sunset) {
+                const sr = daily.sunrise[0].split('T')[1].slice(0, 5);
+                const ss = daily.sunset[0].split('T')[1].slice(0, 5);
+                elements.sunriseTime.textContent = sr;
+                elements.sunsetTime.textContent = ss;
+            }
+
+            // Icons
+            const iconClass = getWeatherIconClass(cur.weather_code);
+            document.getElementById('weather-main-icon').className = `fa-solid ${iconClass}`;
+            document.getElementById('s2-weather-icon').className = `fa-solid ${iconClass}`;
+
+            renderWeatherTab();
+        }
+
+        function renderWeatherTab() {
+            const container = elements.weatherTabContent;
+            container.innerHTML = '';
+
+            if (state.weatherTab === 'details') {
+                // Render Details Grid (UV, PM2.5, Dust, CO, NO2, Ozone)
+                const aq = state.airQualityData && state.airQualityData.current ? state.airQualityData.current : {};
+                const uv = aq.uv_index ? aq.uv_index.toFixed(1) : '2.5';
+                const pm25 = aq.pm2_5 ? aq.pm2_5.toFixed(1) : '2.5';
+                const dust = aq.dust ? aq.dust.toFixed(1) : '2.5';
+                const co = aq.carbon_monoxide ? (aq.carbon_monoxide / 100).toFixed(1) : '2.5';
+                const no2 = aq.nitrogen_dioxide ? aq.nitrogen_dioxide.toFixed(1) : '2.5';
+                const ozone = aq.ozone ? aq.ozone.toFixed(1) : '2.5';
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs sm:text-sm text-zinc-300 font-medium py-1">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-sun text-amber-400 w-4"></i>
+                            <span>UV <b class="text-white ml-1">${uv}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-[#ffffff] fa-braille text-zinc-400 w-4"></i>
+                            <span>CO <b class="text-white ml-1">${co}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-wind text-sky-400 w-4"></i>
+                            <span>PM2.5 <b class="text-white ml-1">${pm25}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-nodes text-zinc-400 w-4"></i>
+                            <span>NO2 <b class="text-white ml-1">${no2}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-smog text-amber-200 w-4"></i>
+                            <span>ダスト <b class="text-white ml-1">${dust}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-snowflake text-indigo-300 w-4"></i>
+                            <span>オゾン <b class="text-white ml-1">${ozone}</b></span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Render Hourly or 15-min Forecast Carousel
+                const hourly = state.weatherData ? state.weatherData.hourly : null;
+                let items = [];
+
+                if (hourly && hourly.time) {
+                    const nowHour = new Date().getHours();
+                    for (let i = 0; i < 7; i++) {
+                        const idx = nowHour + i;
+                        if (idx < hourly.time.length) {
+                            const timeLabel = i === 0 ? 'いま' : (i === 1 ? '1時間後' : `${idx % 24}時`);
+                            items.push({
+                                time: timeLabel,
+                                temp: Math.round(hourly.temperature_2m[idx]),
+                                precip: hourly.precipitation[idx] || 0,
+                                icon: getWeatherIconClass(hourly.weather_code[idx])
+                            });
+                        }
+                    }
+                } else {
+                    // Fallback Mock List matching reference image
+                    items = [
+                        { time: 'いま', temp: 25, precip: 1, icon: 'fa-sun' },
+                        { time: '1時間後', temp: 24, precip: 0, icon: 'fa-sun' },
+                        { time: '22時', temp: 24, precip: 0, icon: 'fa-sun' },
+                        { time: '23時', temp: 24, precip: 0, icon: 'fa-sun' },
+                        { time: '0時', temp: 24, precip: 0, icon: 'fa-sun' },
+                        { time: '1時', temp: 24, precip: 0, icon: 'fa-sun' },
+                        { time: '2時', temp: 24, precip: 0, icon: 'fa-sun' }
+                    ];
+                }
+
+                let html = '<div class="flex items-center justify-between overflow-x-auto no-scrollbar gap-2 py-1">';
+                items.forEach((item, idx) => {
+                    html += `
+                        <div class="flex flex-col items-center flex-1 min-w-[50px] border-r border-orange-900/40 last:border-0 pr-1 text-center">
+                            <span class="text-[10px] sm:text-xs text-orange-200/80 mb-1 font-medium">${item.time}</span>
+                            <div class="w-8 h-8 rounded-lg bg-gradient-to-b from-amber-400 to-orange-500 flex items-center justify-center text-white text-sm my-0.5 shadow-sm">
+                                <i class="fa-solid ${item.icon}"></i>
+                            </div>
+                            <span class="text-xs font-bold text-white mt-1">${item.temp}°C</span>
+                            <span class="text-[10px] text-sky-300 flex items-center gap-0.5"><i class="fa-solid fa-cloud-rain text-[8px]"></i>${item.precip}mm</span>
+                        </div>
+                    `;
+                });
+                html += '<div class="pl-1 text-orange-300/70 shrink-0"><i class="fa-solid fa-caret-right"></i></div></div>';
+                container.innerHTML = html;
+            }
+        }
+
+        function renderEarthquakeUI() {
+            if (!state.earthquakeData) {
+                renderEarthquakeMockData();
+                return;
+            }
+
+            const eq = state.earthquakeData;
+            const eqInfo = eq.earthquake || {};
+
+            // Earthquake Time
+            let timeStr = '19:10ごろ';
+            if (eqInfo.time) {
+                const t = new Date(eqInfo.time);
+                timeStr = `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}ごろ`;
+            }
+            document.getElementById('eq-time').textContent = timeStr;
+
+            // Hypocenter
+            const hypo = eqInfo.hypocenter ? eqInfo.hypocenter.name : '熊本県熊本地方';
+            document.getElementById('eq-hypocenter').textContent = hypo;
+
+            // Depth & Magnitude
+            const depth = eqInfo.hypocenter ? (eqInfo.hypocenter.depth === 0 ? 'ごく浅い' : `${eqInfo.hypocenter.depth}km`) : '10km';
+            const mag = eqInfo.hypocenter ? `M${eqInfo.hypocenter.magnitude}` : 'M3.9';
+            document.getElementById('eq-depth-mag').textContent = `${depth} / ${mag}`;
+
+            // Scale Mapping
+            const maxScaleNum = eqInfo.maxScale || 30;
+            const scaleFormatted = formatScale(maxScaleNum);
+
+            const scaleBox = document.getElementById('eq-scale-box');
+            scaleBox.textContent = scaleFormatted.text;
+            scaleBox.className = `w-16 h-16 sm:w-20 sm:h-20 ${scaleFormatted.bgColor} ${scaleFormatted.textColor} font-extrabold text-3xl sm:text-4xl rounded-2xl flex items-center justify-center shadow-lg border-2 border-white/20`;
+
+            const badge = document.getElementById('eq-scale-badge');
+            badge.textContent = `震度${scaleFormatted.text}`;
+
+            // Observation Areas
+            let areasStr = '熊本西区、八代市';
+            if (eq.points && eq.points.length > 0) {
+                const uniquePref = [...new Set(eq.points.map(p => p.addr))].slice(0, 3);
+                areasStr = uniquePref.join('、');
+            }
+            document.getElementById('eq-areas').textContent = areasStr;
+        }
+
+        function renderWeatherMockData() {
+            document.getElementById('weather-city-name').textContent = '前橋市';
+            document.getElementById('weather-current-temp').textContent = '24';
+            document.getElementById('weather-max-temp').textContent = '32°C';
+            document.getElementById('weather-min-temp').textContent = '22°C';
+            document.getElementById('weather-feels-like').textContent = '26°C';
+            document.getElementById('weather-precip').textContent = '0mm';
+            document.getElementById('weather-wind').textContent = '南より 15.7m/s';
+            renderWeatherTab();
+        }
+
+        function renderEarthquakeMockData() {
+            document.getElementById('eq-time').textContent = '19:10ごろ';
+            document.getElementById('eq-hypocenter').textContent = '熊本県熊本地方';
+            document.getElementById('eq-depth-mag').textContent = '10km / M3.9';
+            
+            const scaleBox = document.getElementById('eq-scale-box');
+            scaleBox.textContent = '3';
+            scaleBox.className = 'w-16 h-16 sm:w-20 sm:h-20 bg-[#00FF00] text-black font-extrabold text-3xl sm:text-4xl rounded-2xl flex items-center justify-center shadow-lg border-2 border-white/20';
+
+            document.getElementById('eq-scale-badge').textContent = '震度3';
+            document.getElementById('eq-areas').textContent = '熊本西区、八代市';
+        }
+
+        // --- HELPERS ---
+        function getWeatherIconClass(code) {
+            if (code === undefined || code === null) return 'fa-sun';
+            if (code === 0) return 'fa-sun';
+            if (code >= 1 && code <= 3) return 'fa-cloud-sun';
+            if (code >= 45 && code <= 48) return 'fa-smog';
+            if (code >= 51 && code <= 67) return 'fa-cloud-rain';
+            if (code >= 71 && code <= 77) return 'fa-snowflake';
+            if (code >= 80 && code <= 82) return 'fa-cloud-showers-heavy';
+            if (code >= 95) return 'fa-cloud-bolt';
+            return 'fa-cloud';
+        }
+
+        function getWindDirectionText(deg) {
+            if (deg === undefined) return '南より';
+            const dirs = ['北より', '北北東より', '北東より', '東北東より', '東より', '東南東より', '南東より', '南南東より', '南より', '南南西より', '南西より', '西南西より', '西より', '西北西より', '北西より', '北北西より'];
+            const idx = Math.round(deg / 22.5) % 16;
+            return dirs[idx];
+        }
+
+        function formatScale(scaleInt) {
+            switch (scaleInt) {
+                case 10: return { text: '1', bgColor: 'bg-blue-600', textColor: 'text-white' };
+                case 20: return { text: '2', bgColor: 'bg-emerald-600', textColor: 'text-white' };
+                case 30: return { text: '3', bgColor: 'bg-[#00FF00]', textColor: 'text-black' };
+                case 40: return { text: '4', bgColor: 'bg-yellow-400', textColor: 'text-black' };
+                case 45: return { text: '5弱', bgColor: 'bg-orange-500', textColor: 'text-white' };
+                case 50: return { text: '5強', bgColor: 'bg-orange-600', textColor: 'text-white' };
+                case 60: return { text: '6強', bgColor: 'bg-red-700', textColor: 'text-white' };
+                case 70: return { text: '7', bgColor: 'bg-purple-800', textColor: 'text-white' };
+                default: return { text: '3', bgColor: 'bg-[#00FF00]', textColor: 'text-black' };
+            }
+        }
+
+        // --- CAROUSEL & SWITCHERS ---
+        function switchStyle(mode) {
+            state.styleMode = mode;
+            if (mode === 1) {
+                elements.style1Container.classList.remove('hidden');
+                elements.style1Container.classList.add('grid');
+                elements.style2Container.classList.add('hidden');
+                elements.style2Container.classList.remove('flex');
+            } else {
+                elements.style1Container.classList.add('hidden');
+                elements.style1Container.classList.remove('grid');
+                elements.style2Container.classList.remove('hidden');
+                elements.style2Container.classList.add('flex');
+            }
+            updateClocks();
+        }
+
+        function setCarouselCard(index) {
+            state.currentCardIndex = (index + elements.cards.length) % elements.cards.length;
+            elements.cards.forEach((card, idx) => {
+                if (idx === state.currentCardIndex) {
+                    card.classList.remove('hidden');
+                    card.classList.add('flex');
+                } else {
+                    card.classList.add('hidden');
+                    card.classList.remove('flex');
+                }
+            });
+
+            elements.dots.forEach((dot, idx) => {
+                if (idx === state.currentCardIndex) {
+                    dot.className = 'carousel-dot w-2.5 h-2.5 rounded-full bg-white transition-all scale-125';
+                } else {
+                    dot.className = 'carousel-dot w-2.5 h-2.5 rounded-full bg-zinc-600 transition-all';
+                }
+            });
+        }
+
+        function updateStyle2Bar(tab) {
+            state.style2Tab = tab;
+            const btnNews = document.getElementById('s2-tab-news');
+            const btnQuake = document.getElementById('s2-tab-quake');
+            const btnWeather = document.getElementById('s2-tab-weather');
+
+            [btnNews, btnQuake, btnWeather].forEach(btn => {
+                btn.className = 's2-tab-btn text-left px-3 py-1 rounded text-zinc-400 hover:text-zinc-200 transition';
+            });
+
+            const titleEl = document.getElementById('s2-bar-title');
+            const descEl = document.getElementById('s2-bar-desc');
+
+            if (tab === 'news') {
+                btnNews.className = 's2-tab-btn text-left px-3 py-1 rounded text-white bg-zinc-700 transition';
+                titleEl.textContent = state.newsData[0].title;
+                descEl.textContent = state.newsData[0].desc;
+            } else if (tab === 'earthquake') {
+                btnQuake.className = 's2-tab-btn text-left px-3 py-1 rounded text-white bg-red-800 transition';
+                const eqTime = document.getElementById('eq-time').textContent;
+                const eqHypo = document.getElementById('eq-hypocenter').textContent;
+                const eqScale = document.getElementById('eq-scale-badge').textContent;
+                titleEl.textContent = `地震速報: ${eqHypo} (${eqScale})`;
+                descEl.textContent = `発生時刻: ${eqTime} 深さ/規模: ${document.getElementById('eq-depth-mag').textContent}`;
+            } else if (tab === 'weather') {
+                btnWeather.className = 's2-tab-btn text-left px-3 py-1 rounded text-white bg-orange-700 transition';
+                const city = state.location.name;
+                const temp = document.getElementById('s2-weather-temp').textContent;
+                titleEl.textContent = `${city}の現在天気: ${temp}`;
+                descEl.textContent = `最高 ${document.getElementById('s2-weather-max').textContent} / 最低 ${document.getElementById('s2-weather-min').textContent} 降水 ${document.getElementById('s2-weather-precip').textContent}`;
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        function initEvents() {
+            // Style Toggles
+            document.getElementById('toggle-style-btn-1').onclick = () => switchStyle(2);
+            document.getElementById('toggle-style-btn-2').onclick = () => switchStyle(1);
+
+            // Modal Controls
+            const openModal = () => elements.settingsModal.classList.remove('hidden');
+            const closeModal = () => elements.settingsModal.classList.add('hidden');
+
+            document.getElementById('open-settings-btn-1').onclick = openModal;
+            document.getElementById('open-settings-btn-2').onclick = openModal;
+            document.getElementById('close-settings-btn').onclick = closeModal;
+            document.getElementById('save-settings-btn').onclick = closeModal;
+
+            // Modal Style Buttons
+            document.getElementById('set-style-1').onclick = () => {
+                switchStyle(1);
+                document.getElementById('set-style-1').className = 'p-3 border rounded-xl text-center text-sm font-semibold transition border-blue-500 bg-blue-950/40 text-blue-200';
+                document.getElementById('set-style-2').className = 'p-3 border rounded-xl text-center text-sm font-semibold transition border-zinc-700 hover:border-zinc-500';
+            };
+            document.getElementById('set-style-2').onclick = () => {
+                switchStyle(2);
+                document.getElementById('set-style-2').className = 'p-3 border rounded-xl text-center text-sm font-semibold transition border-blue-500 bg-blue-950/40 text-blue-200';
+                document.getElementById('set-style-1').className = 'p-3 border rounded-xl text-center text-sm font-semibold transition border-zinc-700 hover:border-zinc-500';
+            };
+
+            // Location Change
+            document.getElementById('location-select').onchange = (e) => {
+                const val = e.target.value;
+                if (val === 'GPS') {
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(pos => {
+                            state.location = {
+                                name: '現在地',
+                                lat: pos.coords.latitude,
+                                lon: pos.coords.longitude
+                            };
+                            fetchWeatherData();
+                        }, () => alert('位置情報の取得に失敗しました'));
+                    }
+                } else {
+                    const [lat, lon, name] = val.split(',');
+                    state.location = { name, lat: parseFloat(lat), lon: parseFloat(lon) };
+                    fetchWeatherData();
+                }
+            };
+
+            // Carousel Prev/Next
+            document.getElementById('carousel-prev').onclick = () => setCarouselCard(state.currentCardIndex - 1);
+            document.getElementById('carousel-next').onclick = () => setCarouselCard(state.currentCardIndex + 1);
+            elements.dots.forEach(dot => {
+                dot.onclick = () => setCarouselCard(parseInt(dot.dataset.index));
+            });
+
+            // Weather Tabs
+            const wBtn15 = document.getElementById('w-tab-15min');
+            const wBtn1h = document.getElementById('w-tab-1hour');
+            const wBtnDet = document.getElementById('w-tab-details');
+
+            const setWTab = (tab, activeBtn) => {
+                state.weatherTab = tab;
+                [wBtn15, wBtn1h, wBtnDet].forEach(b => b.className = 'w-tab-btn px-3 py-1 rounded-md transition hover:text-white');
+                activeBtn.className = 'w-tab-btn active px-3 py-1 rounded-md bg-zinc-700/80 text-white transition';
+                renderWeatherTab();
+            };
+
+            wBtn15.onclick = () => setWTab('15min', wBtn15);
+            wBtn1h.onclick = () => setWTab('hourly', wBtn1h);
+            wBtnDet.onclick = () => setWTab('details', wBtnDet);
+
+            // Style 2 Bottom Bar Tabs
+            document.getElementById('s2-tab-news').onclick = () => updateStyle2Bar('news');
+            document.getElementById('s2-tab-quake').onclick = () => updateStyle2Bar('earthquake');
+            document.getElementById('s2-tab-weather').onclick = () => updateStyle2Bar('weather');
+
+            // Refresh buttons
+            document.getElementById('refresh-all-btn').onclick = () => {
+                fetchWeatherData();
+                fetchEarthquakeData();
+            };
+            document.getElementById('manual-refresh-btn').onclick = () => {
+                fetchWeatherData();
+                fetchEarthquakeData();
+            };
+        }
+
+        // --- INIT ---
+        window.onload = function () {
+            initEvents();
+            updateClocks();
+            setInterval(updateClocks, 1000);
+
+            // Fetch Live Data
+            fetchWeatherData();
+            fetchEarthquakeData();
+
+            // Set Initial Display
+            setCarouselCard(1); // Default to Weather Card as in main request
+            updateStyle2Bar('news');
+        };
+    </script>
+</body>
+</html>
