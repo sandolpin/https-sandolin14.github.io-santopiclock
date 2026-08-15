@@ -538,6 +538,10 @@ function buildAnalogFace(){
   s += `<line id="handSec" x1="100" y1="${100+hd.secLen*0.15}" x2="100" y2="${100-hd.secLen}" stroke="#ff6b4a" stroke-width="${hd.secW}" stroke-linecap="round"/>`;
   s += `<circle cx="100" cy="100" r="4.5" fill="#ff6b4a"/>`;
   analogSvg.innerHTML = s;
+  if(typeof secDegAccum !== "undefined"){
+    const hs = document.getElementById("handSec");
+    if(hs) hs.setAttribute("transform", `rotate(${secDegAccum} 100 100)`);
+  }
 }
 function applyHandStyles(){
   const hd = CFG.hands;
@@ -561,16 +565,45 @@ function startSweepLoop(){
   sweepRAF = requestAnimationFrame(loop);
 }
 function stopSweepLoop(){ if(sweepRAF){ cancelAnimationFrame(sweepRAF); sweepRAF=null; } }
+
+/* オリジナルモード: 「X秒50」で動き出し「X+1秒00」で止まる(=次の秒の目盛りにぴったり到着)。
+   実時刻の .5 秒の瞬間に合わせて発火する専用タイマーを使う(1秒ごとのtickClockとはズラして動かす)。 */
+let originalTimerId = null;
+function stopOriginalTimer(){
+  if(originalTimerId){ clearTimeout(originalTimerId); clearInterval(originalTimerId); originalTimerId=null; }
+}
+function startOriginalTimer(){
+  stopOriginalTimer();
+  function fire(){
+    secDegAccum += 6;
+    syncSecHandNow();
+  }
+  const msIntoSecond = Date.now() % 1000;
+  const delay = msIntoSecond < 500 ? (500 - msIntoSecond) : (1500 - msIntoSecond);
+  originalTimerId = setTimeout(()=>{
+    fire();
+    originalTimerId = setInterval(fire, 1000);
+  }, delay);
+}
+
+function syncSecHandNow(){
+  const handSec = document.getElementById("handSec");
+  if(handSec) handSec.setAttribute("transform", `rotate(${secDegAccum} 100 100)`);
+}
+
 function applySecMode(){
   analogSvg.classList.remove("sec-step","sec-sweep","sec-original");
   analogSvg.classList.add("sec-"+CFG.secMode);
+  stopSweepLoop();
+  stopOriginalTimer();
+  resetSecDegAccum();
   if(CFG.secMode === "sweep"){
     startSweepLoop();
+  } else if(CFG.secMode === "original"){
+    syncSecHandNow();
+    startOriginalTimer();
   } else {
-    stopSweepLoop();
-    resetSecDegAccum();
-    const handSec = document.getElementById("handSec");
-    if(handSec) handSec.setAttribute("transform", `rotate(${secDegAccum} 100 100)`);
+    syncSecHandNow();
   }
 }
 
@@ -597,11 +630,11 @@ function tickClock(){
   if(handHour) handHour.setAttribute("transform", `rotate(${hourDeg} 100 100)`);
   if(handMin) handMin.setAttribute("transform", `rotate(${minDeg} 100 100)`);
 
-  if(CFG.secMode !== "sweep"){
+  if(CFG.secMode === "step"){
     secDegAccum += 6; // 常に加算するだけで、逆回転せず前進し続ける
-    const handSec = document.getElementById("handSec");
-    if(handSec) handSec.setAttribute("transform", `rotate(${secDegAccum} 100 100)`);
+    syncSecHandNow();
   }
+  /* sweep: rAFループが担当。original: startOriginalTimerの半秒ズレタイマーが担当。 */
 
   updateDaybar(now);
 }
