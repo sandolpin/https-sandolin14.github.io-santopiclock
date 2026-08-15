@@ -35,71 +35,92 @@ body{
 button{font-family:inherit;color:inherit;}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";}
 
-/* ---------- app shell : 18:9 (縦長) ---------- */
+/* ---------- app shell : grid layout, 縦(9:18) / 横(18:9) ---------- */
 #app{
-  width:min(430px,94vw,47vh);
-  aspect-ratio:9/18;
   background:var(--bg);
   border-radius:36px;
   overflow:hidden;
   box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.04);
   position:relative;
   user-select:none;
-  display:flex;flex-direction:column;
+  display:grid;
   touch-action:pan-y;
 }
+#app.layout-portrait{ width:min(430px,94vw,47vh); aspect-ratio:9/18; }
+#app.layout-landscape{ width:min(920px,94vw,90vh); aspect-ratio:18/9; }
 
-/* top: nav + daybar */
-.topbar{display:flex;align-items:center;gap:8px;padding:14px 16px 2px;flex:0 0 auto;}
-.side-nav{display:flex;gap:4px;flex:0 0 auto;}
-.icon-btn{
-  width:32px;height:32px;border-radius:10px;border:none;
-  background:transparent;color:var(--text-dim);
-  display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:background .15s,color .15s;
+/* grid area assignment (共通) */
+.side-nav{grid-area:nav;display:flex;flex-direction:column;gap:6px;align-items:center;padding-top:4px;}
+.daybar{grid-area:daybar;display:flex;align-items:center;gap:8px;padding:14px 18px 2px 6px;min-width:0;}
+.clock-block{grid-area:clock;display:flex;min-width:0;min-height:0;}
+.panel-area{grid-area:panel;min-width:0;min-height:0;padding:10px 14px 14px;display:flex;}
+.weather-strip{grid-area:wxstrip;}
+.ticker-bar{grid-area:ticker;}
+
+/* --- grid templates per style x orientation --- */
+#app.style-1.layout-portrait{
+  grid-template-columns:44px 1fr;
+  grid-template-rows:auto auto 1fr;
+  grid-template-areas:"nav daybar" "clock clock" "panel panel";
 }
-.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
-.icon-btn svg{width:18px;height:18px;}
-
-.daybar{display:flex;align-items:center;gap:8px;flex:1;min-width:0;}
-.daybar-time{font-size:12px;color:var(--text-dim);white-space:nowrap;}
-.daybar-time-left{color:var(--text);font-weight:600;}
-.daybar-track{
-  flex:1;height:5px;position:relative;border-radius:4px;
-  background:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 9px);
+#app.style-1.layout-landscape{
+  grid-template-columns:44px 210px 1fr;
+  grid-template-rows:auto 1fr;
+  grid-template-areas:"daybar daybar daybar" "nav clock panel";
 }
-.daybar-fill{position:absolute;top:0;left:0;height:100%;border-radius:4px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);transition:width 1s linear;}
-.daybar-icon{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:left 1s linear;box-shadow:0 0 8px rgba(255,255,255,.35);}
-.daybar-icon svg{width:11px;height:11px;}
-
-/* clock block */
-.clock-block{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:14px 10px 6px;}
-.analog-wrap{width:104px;height:104px;}
-.digital-clock{font-weight:700;letter-spacing:.01em;line-height:1;margin-top:10px;display:flex;align-items:baseline;justify-content:center;white-space:nowrap;font-size:44px;}
-.digital-clock .sec{font-size:.5em;color:var(--text-dim);font-weight:600;margin-left:2px;}
-.date-line{color:var(--text-dim);font-size:14px;margin-top:6px;}
-
-.style-2 .clock-block{flex:1;justify-content:center;padding:10px 10px 0;}
-.style-2 .analog-wrap{width:132px;height:132px;}
-.style-2 .digital-clock{font-size:58px;margin-top:14px;}
-.style-2 .date-line{font-size:15px;margin-top:8px;}
-
-/* panel area (style1: swipeable cards) */
-.panel-area{flex:1;min-height:0;padding:10px 14px 14px;display:flex;}
+#app.style-2.layout-portrait{
+  grid-template-columns:44px 1fr;
+  grid-template-rows:auto 1fr auto auto;
+  grid-template-areas:"nav daybar" "clock clock" "wxstrip wxstrip" "ticker ticker";
+}
+#app.style-2.layout-landscape{
+  grid-template-columns:44px 1fr;
+  grid-template-rows:auto 1fr auto auto;
+  grid-template-areas:"daybar daybar" "nav clock" "nav wxstrip" "nav ticker";
+}
 .style-2 .panel-area{display:none;}
 .style-1 .weather-strip,
 .style-1 .ticker-bar{display:none;}
 
+.icon-btn{width:32px;height:32px;border-radius:10px;border:none;background:transparent;color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s,color .15s;}
+.icon-btn:hover{background:rgba(255,255,255,.08);color:var(--text);}
+.icon-btn svg{width:18px;height:18px;}
+
+.daybar-time{font-size:12px;color:var(--text-dim);white-space:nowrap;}
+.daybar-time-left{color:var(--text);font-weight:600;}
+.daybar-track{flex:1;height:5px;position:relative;border-radius:4px;background:repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 4px, transparent 4px 9px);}
+.daybar-fill{position:absolute;top:0;left:0;height:100%;border-radius:4px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);transition:width 1s linear;}
+.daybar-icon{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:left 1s linear;box-shadow:0 0 8px rgba(255,255,255,.35);}
+.daybar-icon svg{width:11px;height:11px;}
+
+/* clock block internal */
+.analog-wrap{flex:0 0 auto;}
+.clock-texts{display:flex;flex-direction:column;}
+.digital-clock{font-weight:700;letter-spacing:.01em;line-height:1;margin-top:10px;display:flex;align-items:baseline;justify-content:center;white-space:nowrap;}
+.digital-clock .sec{font-size:.5em;color:var(--text-dim);font-weight:600;margin-left:2px;}
+.date-line{color:var(--text-dim);font-size:14px;margin-top:6px;text-align:center;}
+
+.layout-portrait .clock-block{flex-direction:column;align-items:center;padding:14px 10px 6px;}
+.layout-portrait.style-2 .clock-block{justify-content:center;}
+.layout-portrait.style-1 .analog-wrap{width:104px;height:104px;}
+.layout-portrait.style-2 .analog-wrap{width:132px;height:132px;}
+.layout-portrait.style-1 .digital-clock{font-size:44px;}
+.layout-portrait.style-2 .digital-clock{font-size:58px;margin-top:14px;}
+.layout-portrait.style-2 .date-line{font-size:15px;margin-top:8px;}
+
+.layout-landscape.style-1 .clock-block{flex-direction:column;align-items:center;justify-content:center;padding:10px 8px;}
+.layout-landscape.style-1 .analog-wrap{width:128px;height:128px;}
+.layout-landscape.style-1 .digital-clock{font-size:40px;}
+.layout-landscape.style-2 .clock-block{flex-direction:row;align-items:center;justify-content:center;gap:22px;padding:0 24px;}
+.layout-landscape.style-2 .analog-wrap{width:110px;height:110px;}
+.layout-landscape.style-2 .digital-clock{font-size:66px;margin-top:0;justify-content:flex-start;}
+.layout-landscape.style-2 .date-line{font-size:15px;margin-top:6px;text-align:left;}
+
+/* panel area (style1: swipeable cards) */
 .card-carousel{position:relative;flex:1;min-width:0;border-radius:var(--radius-lg);overflow:hidden;}
 .card-track{display:flex;height:100%;transition:transform .4s cubic-bezier(.65,0,.35,1);}
 .card-slide{flex:0 0 100%;min-width:0;height:100%;}
-.carousel-arrow{
-  position:absolute;top:50%;transform:translateY(-50%);
-  width:24px;height:24px;border-radius:50%;border:none;
-  background:rgba(0,0,0,.35);color:#fff;
-  display:flex;align-items:center;justify-content:center;cursor:pointer;
-  z-index:6;transition:background .15s;
-}
+.carousel-arrow{position:absolute;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6;transition:background .15s;}
 .carousel-arrow:hover{background:rgba(0,0,0,.6);}
 .carousel-arrow svg{width:12px;height:12px;}
 .carousel-arrow.left{left:6px;} .carousel-arrow.right{right:6px;}
@@ -114,7 +135,7 @@ button{font-family:inherit;color:inherit;}
 .card-hdr .updated svg{width:12px;height:12px;}
 .card-body{flex:1;min-height:0;position:relative;overflow:hidden;}
 
-/* ---- news card (縦スワイプで記事切替) ---- */
+/* ---- news card ---- */
 .news-card .card-hdr{background:linear-gradient(180deg,var(--news-hdr-a),var(--news-hdr-b));}
 .news-card .card-body{background:linear-gradient(180deg,var(--news-body-a),var(--news-body-b));padding:16px 18px 16px 40px;}
 .news-dots{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3;max-height:70%;overflow:hidden;}
@@ -122,15 +143,13 @@ button{font-family:inherit;color:inherit;}
 .news-dot.active{background:#fff;height:16px;width:6px;border-radius:4px;}
 .news-article-track{height:100%;transition:transform .38s cubic-bezier(.65,0,.35,1);}
 .news-article-slide{height:100%;display:flex;flex-direction:column;justify-content:center;padding-right:8px;}
-.news-headline{font-size:21px;font-weight:700;line-height:1.36;
-  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
-.news-sub{font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.5;
-  display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
+.news-headline{font-size:21px;font-weight:700;line-height:1.36;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;}
+.news-sub{font-size:13px;color:var(--text-dim);margin-top:10px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;}
 .news-count{position:absolute;right:16px;top:12px;font-size:11px;color:var(--text-dim);z-index:3;}
 .deco-icon{position:absolute;right:-8px;top:-6px;width:78px;height:78px;opacity:.12;pointer-events:none;z-index:1;}
 .qk-empty{color:var(--text-dim);font-size:13px;padding:16px 18px;}
 
-/* ---- weather card (常に詳細表示 + 下部タブ) ---- */
+/* ---- weather card ---- */
 .weather-card .card-hdr{background:linear-gradient(180deg,var(--weather-hdr-a),var(--weather-hdr-b));}
 .weather-card .card-body{background:linear-gradient(180deg,var(--weather-body-a),var(--weather-body-b));display:flex;flex-direction:column;padding:14px 16px 12px;}
 .wx-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
@@ -177,7 +196,7 @@ button{font-family:inherit;color:inherit;}
 .qk-areas{font-size:13.5px;font-weight:600;color:var(--text);opacity:.92;line-height:1.5;}
 
 /* style2: weather strip + ticker */
-.weather-strip{display:none;align-items:center;gap:16px;padding:6px 18px 0;flex-wrap:wrap;flex:0 0 auto;}
+.weather-strip{display:none;align-items:center;gap:16px;padding:6px 18px 0;flex-wrap:wrap;}
 .style-2 .weather-strip{display:flex;}
 .weather-strip .wxs-tile{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;}
 .weather-strip .wxs-tile svg{width:20px;height:20px;}
@@ -187,7 +206,7 @@ button{font-family:inherit;color:inherit;}
 .wxs-stat b{color:var(--text);font-weight:600;}
 .wxs-hi{color:#ff8a65 !important;} .wxs-lo{color:#64b5f6 !important;}
 
-.ticker-bar{display:none;align-items:center;gap:12px;margin:14px 18px 16px;background:#1a1c20;border-radius:16px;padding:10px 14px;overflow:hidden;flex:0 0 auto;}
+.ticker-bar{display:none;align-items:center;gap:12px;margin:14px 18px 16px;background:#1a1c20;border-radius:16px;padding:10px 14px;overflow:hidden;}
 .style-2 .ticker-bar{display:flex;}
 .ticker-chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;}
 .ticker-chip svg{width:16px;height:16px;color:var(--text-dim);}
@@ -203,8 +222,10 @@ button{font-family:inherit;color:inherit;}
 .panel-box h2{font-size:17px;margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;}
 .panel-box h2 button{background:none;border:none;color:var(--text-dim);cursor:pointer;width:28px;height:28px;}
 .panel-box h2 button svg{width:16px;height:16px;}
-.field-label{font-size:12px;color:var(--text-dim);margin:16px 0 8px;}
+.field-label{font-size:12px;color:var(--text-dim);margin:16px 0 8px;display:flex;justify-content:space-between;}
 .field-label:first-of-type{margin-top:0;}
+.section-title{font-size:13px;font-weight:700;margin:22px 0 4px;padding-top:14px;border-top:1px solid #24262b;}
+.section-title:first-of-type{border-top:none;padding-top:0;margin-top:0;}
 .seg{display:flex;gap:8px;}
 .seg button{flex:1;padding:10px 8px;border-radius:12px;border:1px solid #2c2e33;background:#1e2025;color:var(--text-dim);font-size:13px;cursor:pointer;transition:all .15s;}
 .seg button.active{background:#3b82f6;border-color:#3b82f6;color:#fff;font-weight:600;}
@@ -212,7 +233,6 @@ button{font-family:inherit;color:inherit;}
 .text-input:focus{outline:none;border-color:#3b82f6;}
 .btn-row{display:flex;gap:8px;margin-top:10px;}
 .btn{padding:9px 14px;border-radius:12px;border:1px solid #2c2e33;background:#1e2025;color:var(--text);font-size:13px;cursor:pointer;}
-.btn.primary{background:#3b82f6;border-color:#3b82f6;font-weight:600;}
 .geo-results{margin-top:8px;display:flex;flex-direction:column;gap:5px;max-height:180px;overflow-y:auto;}
 .geo-item{padding:8px 10px;border-radius:10px;background:#1e2025;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;}
 .geo-item:hover{background:#26282e;}
@@ -225,6 +245,21 @@ button{font-family:inherit;color:inherit;}
 .grid-menu-item:hover{background:#26282e;}
 .grid-menu-item svg{width:26px;height:26px;}
 .grid-menu-item span{font-size:12px;color:var(--text-dim);}
+
+/* range inputs */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:#2c2e33;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#3b82f6;cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#3b82f6;border:none;cursor:pointer;}
+
+.hand-set{margin-bottom:10px;background:#1e2025;border-radius:12px;padding:10px 12px;}
+.hand-set .hn-title{font-size:12px;color:var(--text);margin-bottom:6px;font-weight:600;}
+.hand-set .hn-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-dim);margin-top:6px;}
+.hand-set .hn-row span.lbl2{flex:0 0 30px;}
+.hand-set .hn-row span.valnum{flex:0 0 30px;text-align:right;color:var(--text);font-weight:600;}
+
+.checkbox-row{display:flex;flex-direction:column;gap:8px;}
+.checkbox-row label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+.checkbox-row input[type=checkbox]{width:16px;height:16px;accent-color:#3b82f6;}
 
 /* eew fullscreen alert */
 .eew-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px;}
@@ -250,37 +285,42 @@ button{font-family:inherit;color:inherit;}
 .eew-info-row .val{font-weight:700;}
 .eew-areas{margin-top:14px;font-size:13.5px;font-weight:700;}
 
+#analogSvg.sec-step #handSec{transition:none;}
+#analogSvg.sec-original #handSec{transition:transform .5s ease;}
+#analogSvg.sec-sweep #handSec{transition:none;}
+
 .hidden{display:none !important;}
 @media (max-width:380px){
-  .digital-clock{font-size:36px;}
-  .style-2 .digital-clock{font-size:46px;}
+  .layout-portrait.style-1 .digital-clock{font-size:36px;}
+  .layout-portrait.style-2 .digital-clock{font-size:46px;}
 }
 </style>
 </head>
 <body>
 
-<div id="app" class="style-1">
-  <div class="topbar">
-    <nav class="side-nav">
-      <button class="icon-btn" id="btnSettings" title="設定"></button>
-      <button class="icon-btn" id="btnGrid" title="メニュー"></button>
-    </nav>
-    <div class="daybar">
-      <span class="daybar-time daybar-time-left num" id="daybarLeft">--:--</span>
-      <div class="daybar-track">
-        <div class="daybar-fill" id="daybarFill" style="width:0%"></div>
-        <div class="daybar-icon" id="daybarIcon" style="left:0%"></div>
-      </div>
-      <span class="daybar-time daybar-time-right num" id="daybarRight">--:--</span>
+<div id="app" class="style-1 layout-portrait">
+  <nav class="side-nav">
+    <button class="icon-btn" id="btnSettings" title="設定"></button>
+    <button class="icon-btn" id="btnGrid" title="メニュー"></button>
+  </nav>
+
+  <div class="daybar">
+    <span class="daybar-time daybar-time-left num" id="daybarLeft">--:--</span>
+    <div class="daybar-track">
+      <div class="daybar-fill" id="daybarFill" style="width:0%"></div>
+      <div class="daybar-icon" id="daybarIcon" style="left:0%"></div>
     </div>
+    <span class="daybar-time daybar-time-right num" id="daybarRight">--:--</span>
   </div>
 
   <div class="clock-block" id="clockBlock">
     <div class="analog-wrap">
       <svg viewBox="0 0 200 200" id="analogSvg" width="100%" height="100%"></svg>
     </div>
-    <div class="digital-clock num" id="digitalClock">--:--<span class="sec">:--</span></div>
-    <div class="date-line" id="dateLine">----.--.-- (-)</div>
+    <div class="clock-texts">
+      <div class="digital-clock num" id="digitalClock">--:--<span class="sec">:--</span></div>
+      <div class="date-line" id="dateLine">----.--.-- (-)</div>
+    </div>
   </div>
 
   <div class="weather-strip" id="weatherStrip"></div>
@@ -301,12 +341,21 @@ button{font-family:inherit;color:inherit;}
   <div class="panel-box">
     <h2>設定<button id="closeSettings"></button></h2>
 
+    <div class="section-title">表示</div>
     <div class="field-label">表示スタイル</div>
     <div class="seg" id="styleSeg">
       <button data-style="style-1">スタイル1</button>
       <button data-style="style-2">スタイル2</button>
     </div>
 
+    <div class="field-label">画面の向き</div>
+    <div class="seg" id="orientSeg">
+      <button data-o="auto">自動</button>
+      <button data-o="portrait">縦(9:18)</button>
+      <button data-o="landscape">横(18:9)</button>
+    </div>
+
+    <div class="section-title">地点・ニュース</div>
     <div class="field-label">地点</div>
     <div class="current-loc">現在の地点: <b id="curLocName">-</b></div>
     <input class="text-input" id="cityInput" placeholder="都市名を入力（例：前橋市）" style="margin-top:8px;" autocomplete="off">
@@ -321,6 +370,50 @@ button{font-family:inherit;color:inherit;}
       <button data-rss="https://www3.nhk.or.jp/rss/news/cat1.xml">社会</button>
       <button data-rss="https://www3.nhk.or.jp/rss/news/cat4.xml">経済</button>
     </div>
+
+    <div class="section-title">時計の見た目</div>
+    <div class="field-label">秒針アニメーション</div>
+    <div class="seg" id="secModeSeg">
+      <button data-mode="step">ステップ</button>
+      <button data-mode="sweep">スイープ</button>
+      <button data-mode="original">オリジナル</button>
+    </div>
+
+    <div class="field-label">盤面に数字を表示</div>
+    <div class="seg" id="showNumSeg">
+      <button data-val="1">表示する</button>
+      <button data-val="0">表示しない</button>
+    </div>
+
+    <div class="field-label">針の太さ・長さ</div>
+    <div class="hand-set">
+      <div class="hn-title">時針</div>
+      <div class="hn-row"><span class="lbl2">長さ</span><input type="range" id="hourLen" min="20" max="95" step="1"><span class="valnum" id="hourLenVal"></span></div>
+      <div class="hn-row"><span class="lbl2">太さ</span><input type="range" id="hourW" min="1" max="8" step="0.5"><span class="valnum" id="hourWVal"></span></div>
+    </div>
+    <div class="hand-set">
+      <div class="hn-title">分針</div>
+      <div class="hn-row"><span class="lbl2">長さ</span><input type="range" id="minLen" min="20" max="95" step="1"><span class="valnum" id="minLenVal"></span></div>
+      <div class="hn-row"><span class="lbl2">太さ</span><input type="range" id="minW" min="1" max="8" step="0.5"><span class="valnum" id="minWVal"></span></div>
+    </div>
+    <div class="hand-set">
+      <div class="hn-title">秒針</div>
+      <div class="hn-row"><span class="lbl2">長さ</span><input type="range" id="secLen" min="20" max="95" step="1"><span class="valnum" id="secLenVal"></span></div>
+      <div class="hn-row"><span class="lbl2">太さ</span><input type="range" id="secW" min="0.5" max="6" step="0.5"><span class="valnum" id="secWVal"></span></div>
+    </div>
+
+    <div id="style1OnlySettings">
+      <div class="section-title">スタイル1の設定</div>
+      <div class="field-label">カード切り替え間隔（<span id="carIntervalVal">15</span>秒）</div>
+      <input type="range" id="carIntervalRange" min="10" max="30" step="1">
+
+      <div class="field-label">表示するカード項目</div>
+      <div class="checkbox-row" id="cardItemsBox">
+        <label><input type="checkbox" data-key="news"> ニュース</label>
+        <label><input type="checkbox" data-key="quake"> 地震情報</label>
+        <label><input type="checkbox" data-key="weather"> 天気</label>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -329,9 +422,9 @@ button{font-family:inherit;color:inherit;}
   <div class="panel-box">
     <h2>メニュー<button id="closeGrid"></button></h2>
     <div class="grid-menu-list">
-      <div class="grid-menu-item" data-jump="0"><span id="miNewsIcon"></span><span>ニュース</span></div>
-      <div class="grid-menu-item" data-jump="1"><span id="miQuakeIcon"></span><span>地震情報</span></div>
-      <div class="grid-menu-item" data-jump="2"><span id="miWeatherIcon"></span><span>天気</span></div>
+      <div class="grid-menu-item" data-jump="news"><span id="miNewsIcon"></span><span>ニュース</span></div>
+      <div class="grid-menu-item" data-jump="quake"><span id="miQuakeIcon"></span><span>地震情報</span></div>
+      <div class="grid-menu-item" data-jump="weather"><span id="miWeatherIcon"></span><span>天気</span></div>
       <div class="grid-menu-item" id="miWeatherDetail"><span id="miWeatherIcon2"></span><span>天気の詳細</span></div>
     </div>
   </div>
@@ -377,14 +470,28 @@ function svgWrap(name){return ic[name]();}
 /* =========================================================
    状態 / 設定
 ========================================================= */
-const DEFAULTS = { lat:36.3906, lon:139.0604, city:"前橋市", style:"style-1", rss:"https://www3.nhk.or.jp/rss/news/cat0.xml" };
+const DEFAULTS = {
+  lat:36.3906, lon:139.0604, city:"前橋市", style:"style-1", rss:"https://www3.nhk.or.jp/rss/news/cat0.xml",
+  orientation:"auto",
+  secMode:"step",
+  showNumbers:false,
+  hands:{hourLen:42,hourW:5,minLen:66,minW:3.4,secLen:80,secW:1.6},
+  carInterval:15,
+  cardItems:{news:true,quake:true,weather:true},
+};
 let CFG = loadCfg();
 function loadCfg(){
   try{
     const raw = localStorage.getItem("clockapp_cfg");
-    if(raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
+    if(raw){
+      const p = JSON.parse(raw);
+      return Object.assign({}, DEFAULTS, p, {
+        hands: Object.assign({}, DEFAULTS.hands, p.hands||{}),
+        cardItems: Object.assign({}, DEFAULTS.cardItems, p.cardItems||{}),
+      });
+    }
   }catch(e){}
-  return Object.assign({}, DEFAULTS);
+  return JSON.parse(JSON.stringify(DEFAULTS));
 }
 function saveCfg(){ localStorage.setItem("clockapp_cfg", JSON.stringify(CFG)); }
 
@@ -394,15 +501,27 @@ const state = {
   quakeList:[], quakeFetched:null,
   eew:null, eewDismissedKey:null,
   news:[], newsFetched:null,
-  weatherTab:"hourly", // hourly15 | hourly | air
+  weatherTab:"hourly",
   newsIndex:0,
 };
 
 /* =========================================================
-   時計 (アナログ / デジタル / 日付 / デイバー)
+   アナログ時計
 ========================================================= */
 const analogSvg = document.getElementById("analogSvg");
+function numbersSvg(){
+  let s='';
+  for(let n=1;n<=12;n++){
+    const angle = (n/12)*2*Math.PI - Math.PI/2;
+    const r = 78;
+    const x = 100+r*Math.cos(angle);
+    const y = 100+r*Math.sin(angle);
+    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="13" fill="#ddd" text-anchor="middle" dominant-baseline="central" font-weight="600" font-family="inherit">${n}</text>`;
+  }
+  return s;
+}
 function buildAnalogFace(){
+  const hd = CFG.hands;
   let s = "";
   for(let i=0;i<60;i++){
     const ang = i*6;
@@ -411,15 +530,45 @@ function buildAnalogFace(){
     const w = isHour?3:1.3;
     s += `<line x1="100" y1="10" x2="100" y2="${10+len}" stroke="#eee" stroke-width="${w}" stroke-linecap="round" transform="rotate(${ang} 100 100)"/>`;
   }
+  if(CFG.showNumbers) s += numbersSvg();
   s += `<circle cx="100" cy="100" r="97" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>`;
-  s += `<line id="handHour" x1="100" y1="100" x2="100" y2="58" stroke="#f2f2f0" stroke-width="5" stroke-linecap="round"/>`;
-  s += `<line id="handMin" x1="100" y1="100" x2="100" y2="34" stroke="#f2f2f0" stroke-width="3.4" stroke-linecap="round"/>`;
-  s += `<line id="handSec" x1="100" y1="112" x2="100" y2="20" stroke="#ff6b4a" stroke-width="1.6" stroke-linecap="round"/>`;
+  s += `<line id="handHour" x1="100" y1="100" x2="100" y2="${100-hd.hourLen}" stroke="#f2f2f0" stroke-width="${hd.hourW}" stroke-linecap="round"/>`;
+  s += `<line id="handMin" x1="100" y1="100" x2="100" y2="${100-hd.minLen}" stroke="#f2f2f0" stroke-width="${hd.minW}" stroke-linecap="round"/>`;
+  s += `<line id="handSec" x1="100" y1="${100+hd.secLen*0.15}" x2="100" y2="${100-hd.secLen}" stroke="#ff6b4a" stroke-width="${hd.secW}" stroke-linecap="round"/>`;
   s += `<circle cx="100" cy="100" r="4.5" fill="#ff6b4a"/>`;
   analogSvg.innerHTML = s;
 }
-buildAnalogFace();
+function applyHandStyles(){
+  const hd = CFG.hands;
+  const hh=document.getElementById("handHour"); if(hh){hh.setAttribute("y2",100-hd.hourLen); hh.setAttribute("stroke-width",hd.hourW);}
+  const hm=document.getElementById("handMin"); if(hm){hm.setAttribute("y2",100-hd.minLen); hm.setAttribute("stroke-width",hd.minW);}
+  const hs=document.getElementById("handSec"); if(hs){hs.setAttribute("y2",100-hd.secLen); hs.setAttribute("y1",100+hd.secLen*0.15); hs.setAttribute("stroke-width",hd.secW);}
+}
 
+/* ---- 秒針アニメーションモード ---- */
+let sweepRAF = null;
+function startSweepLoop(){
+  if(sweepRAF) return;
+  function loop(){
+    const now = new Date();
+    const ms = now.getSeconds()*1000 + now.getMilliseconds();
+    const deg = (ms/1000)*6;
+    const el = document.getElementById("handSec");
+    if(el) el.setAttribute("transform", `rotate(${deg} 100 100)`);
+    sweepRAF = requestAnimationFrame(loop);
+  }
+  sweepRAF = requestAnimationFrame(loop);
+}
+function stopSweepLoop(){ if(sweepRAF){ cancelAnimationFrame(sweepRAF); sweepRAF=null; } }
+function applySecMode(){
+  analogSvg.classList.remove("sec-step","sec-sweep","sec-original");
+  analogSvg.classList.add("sec-"+CFG.secMode);
+  if(CFG.secMode === "sweep") startSweepLoop(); else stopSweepLoop();
+}
+
+/* =========================================================
+   時計更新 (デジタル / 日付 / 針 / デイバー)
+========================================================= */
 function tickClock(){
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
@@ -430,13 +579,15 @@ function tickClock(){
 
   const hourDeg = (h%12 + m/60)*30;
   const minDeg = (m + s/60)*6;
-  const secDeg = s*6;
   const handHour = document.getElementById("handHour");
   const handMin = document.getElementById("handMin");
-  const handSec = document.getElementById("handSec");
   if(handHour) handHour.setAttribute("transform", `rotate(${hourDeg} 100 100)`);
   if(handMin) handMin.setAttribute("transform", `rotate(${minDeg} 100 100)`);
-  if(handSec) handSec.setAttribute("transform", `rotate(${secDeg} 100 100)`);
+
+  if(CFG.secMode !== "sweep"){
+    const handSec = document.getElementById("handSec");
+    if(handSec) handSec.setAttribute("transform", `rotate(${s*6} 100 100)`);
+  }
 
   updateDaybar(now);
 }
@@ -473,6 +624,20 @@ function updateDaybar(now){
   iconEl.style.background = isNight ? "#5c6bc0" : "#ffb74d";
   iconEl.innerHTML = `<span style="color:#fff;display:flex">${svgWrap(isNight?"moon":"sun")}</span>`;
 }
+
+/* =========================================================
+   レイアウト方向 (縦9:18 / 横18:9)
+========================================================= */
+function updateOrientationClass(){
+  const app = document.getElementById("app");
+  let landscape;
+  if(CFG.orientation === "landscape") landscape = true;
+  else if(CFG.orientation === "portrait") landscape = false;
+  else landscape = window.innerWidth > window.innerHeight;
+  app.classList.remove("layout-portrait","layout-landscape");
+  app.classList.add(landscape ? "layout-landscape" : "layout-portrait");
+}
+window.addEventListener("resize", ()=>{ if(CFG.orientation==="auto") updateOrientationClass(); });
 
 /* =========================================================
    天気コード → アイコン/ラベル
@@ -573,16 +738,21 @@ async function fetchNews(){
 }
 
 /* =========================================================
-   カルーセル (スタイル1: News / EarthQuake / Weather)
+   カルーセル (スタイル1: 表示するカード項目 / 切替間隔は設定可能)
 ========================================================= */
 let carIndex = 0, carTimer = null;
-const CARD_ORDER = ["news","quake","weather"];
+let CARD_ORDER = computeCardOrder();
+function computeCardOrder(){
+  const order = ["news","quake","weather"].filter(k=>CFG.cardItems[k]);
+  return order.length ? order : ["news","quake","weather"];
+}
 function cardSlideHtml(kind){
   if(kind==="news") return `<div class="card-slide">${renderNewsCard()}</div>`;
   if(kind==="quake") return `<div class="card-slide">${renderQuakeCard()}</div>`;
   if(kind==="weather") return `<div class="card-slide">${renderWeatherCard()}</div>`;
 }
 function buildCarousel(){
+  if(carIndex >= CARD_ORDER.length) carIndex = 0;
   const track = document.getElementById("cardTrack");
   track.innerHTML = CARD_ORDER.map(cardSlideHtml).join("");
   const dots = document.getElementById("carDots");
@@ -599,7 +769,7 @@ function positionCarousel(){
 }
 function carNext(){ carIndex = (carIndex+1)%CARD_ORDER.length; positionCarousel(); }
 function carPrev(){ carIndex = (carIndex-1+CARD_ORDER.length)%CARD_ORDER.length; positionCarousel(); }
-function resetCarTimer(){ clearInterval(carTimer); carTimer = setInterval(carNext, 8000); }
+function resetCarTimer(){ clearInterval(carTimer); carTimer = setInterval(carNext, CFG.carInterval*1000); }
 document.getElementById("carLeft").addEventListener("click", ()=>{ carPrev(); resetCarTimer(); });
 document.getElementById("carRight").addEventListener("click", ()=>{ carNext(); resetCarTimer(); });
 document.getElementById("carLeft").innerHTML = svgWrap("chevL");
@@ -617,7 +787,7 @@ document.getElementById("carRight").innerHTML = svgWrap("chevR");
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag = null;
     const absX = Math.abs(dx), absY = Math.abs(dy);
-    if(absX < 35 && absY < 35) return; // tap扱い、既存のclickハンドラに任せる
+    if(absX < 35 && absY < 35) return;
     if(absX > absY){
       if(dx < 0) carNext(); else carPrev();
       resetCarTimer();
@@ -916,7 +1086,7 @@ function escapeHtml(s){
 }
 
 /* =========================================================
-   設定パネル
+   設定パネル配線
 ========================================================= */
 document.getElementById("btnSettings").innerHTML = svgWrap("gear");
 document.getElementById("btnGrid").innerHTML = svgWrap("grid");
@@ -928,8 +1098,11 @@ document.getElementById("miWeatherIcon").innerHTML = svgWrap("sun");
 document.getElementById("miWeatherIcon2").innerHTML = svgWrap("sun");
 
 function applyStyle(){
-  document.getElementById("app").className = CFG.style;
+  const app = document.getElementById("app");
+  app.classList.remove("style-1","style-2");
+  app.classList.add(CFG.style);
   document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("active", b.dataset.style===CFG.style));
+  document.getElementById("style1OnlySettings").classList.toggle("hidden", CFG.style!=="style-1");
   renderAll();
   if(CFG.style==="style-2") startTicker(); else clearInterval(tickerTimer);
 }
@@ -937,16 +1110,89 @@ document.getElementById("styleSeg").addEventListener("click", (ev)=>{
   const b = ev.target.closest("button"); if(!b) return;
   CFG.style = b.dataset.style; saveCfg(); applyStyle();
 });
+document.getElementById("orientSeg").addEventListener("click", (ev)=>{
+  const b = ev.target.closest("button"); if(!b) return;
+  CFG.orientation = b.dataset.o; saveCfg();
+  document.querySelectorAll("#orientSeg button").forEach(x=>x.classList.toggle("active", x===b));
+  updateOrientationClass();
+});
 document.getElementById("rssSeg").addEventListener("click", (ev)=>{
   const b = ev.target.closest("button"); if(!b) return;
   CFG.rss = b.dataset.rss; saveCfg();
   document.querySelectorAll("#rssSeg button").forEach(x=>x.classList.toggle("active", x===b));
   fetchNews();
 });
+document.getElementById("secModeSeg").addEventListener("click", (ev)=>{
+  const b = ev.target.closest("button"); if(!b) return;
+  CFG.secMode = b.dataset.mode; saveCfg();
+  document.querySelectorAll("#secModeSeg button").forEach(x=>x.classList.toggle("active", x===b));
+  applySecMode();
+});
+document.getElementById("showNumSeg").addEventListener("click", (ev)=>{
+  const b = ev.target.closest("button"); if(!b) return;
+  CFG.showNumbers = b.dataset.val==="1"; saveCfg();
+  document.querySelectorAll("#showNumSeg button").forEach(x=>x.classList.toggle("active", x===b));
+  buildAnalogFace();
+  applySecMode();
+  tickClock();
+});
 
-document.getElementById("btnSettings").addEventListener("click", ()=>{
+const HAND_FIELDS = [
+  ["hourLen","hourLen"], ["hourW","hourW"],
+  ["minLen","minLen"], ["minW","minW"],
+  ["secLen","secLen"], ["secW","secW"],
+];
+HAND_FIELDS.forEach(([id, key])=>{
+  const input = document.getElementById(id);
+  const label = document.getElementById(id+"Val");
+  input.addEventListener("input", ()=>{
+    CFG.hands[key] = parseFloat(input.value);
+    label.textContent = input.value;
+    saveCfg();
+    applyHandStyles();
+  });
+});
+
+document.getElementById("carIntervalRange").addEventListener("input", (e)=>{
+  CFG.carInterval = +e.target.value;
+  document.getElementById("carIntervalVal").textContent = CFG.carInterval;
+  saveCfg();
+  resetCarTimer();
+});
+document.getElementById("cardItemsBox").addEventListener("change", (e)=>{
+  const cb = e.target.closest("input[type=checkbox]"); if(!cb) return;
+  const key = cb.dataset.key;
+  const enabledCount = Object.values(CFG.cardItems).filter(Boolean).length;
+  if(!cb.checked && enabledCount<=1){ cb.checked = true; return; }
+  CFG.cardItems[key] = cb.checked;
+  saveCfg();
+  CARD_ORDER = computeCardOrder();
+  carIndex = 0;
+  buildCarousel();
+  resetCarTimer();
+});
+
+function syncSettingsUI(){
   document.getElementById("curLocName").textContent = CFG.city;
   document.querySelectorAll("#rssSeg button").forEach(x=>x.classList.toggle("active", x.dataset.rss===CFG.rss));
+  document.querySelectorAll("#styleSeg button").forEach(x=>x.classList.toggle("active", x.dataset.style===CFG.style));
+  document.querySelectorAll("#orientSeg button").forEach(x=>x.classList.toggle("active", x.dataset.o===CFG.orientation));
+  document.querySelectorAll("#secModeSeg button").forEach(x=>x.classList.toggle("active", x.dataset.mode===CFG.secMode));
+  document.querySelectorAll("#showNumSeg button").forEach(x=>x.classList.toggle("active", (x.dataset.val==="1")===CFG.showNumbers));
+  HAND_FIELDS.forEach(([id,key])=>{
+    document.getElementById(id).value = CFG.hands[key];
+    document.getElementById(id+"Val").textContent = CFG.hands[key];
+  });
+  document.getElementById("carIntervalRange").value = CFG.carInterval;
+  document.getElementById("carIntervalVal").textContent = CFG.carInterval;
+  document.querySelectorAll("#cardItemsBox input[type=checkbox]").forEach(cb=>{
+    cb.checked = !!CFG.cardItems[cb.dataset.key];
+  });
+  document.getElementById("style1OnlySettings").classList.toggle("hidden", CFG.style!=="style-1");
+}
+
+document.getElementById("btnSettings").addEventListener("click", ()=>{
+  syncSettingsUI();
   document.getElementById("settingsOverlay").classList.add("show");
 });
 document.getElementById("closeSettings").addEventListener("click", ()=> document.getElementById("settingsOverlay").classList.remove("show"));
@@ -959,14 +1205,18 @@ document.querySelectorAll(".grid-menu-item[data-jump]").forEach(el=>{
   el.addEventListener("click", ()=>{
     document.getElementById("gridOverlay").classList.remove("show");
     if(CFG.style!=="style-1"){ CFG.style="style-1"; saveCfg(); applyStyle(); }
-    carIndex = +el.dataset.jump; buildCarousel();
+    const idx = CARD_ORDER.indexOf(el.dataset.jump);
+    carIndex = idx>=0 ? idx : 0;
+    buildCarousel();
   });
 });
 document.getElementById("miWeatherDetail").addEventListener("click", ()=>{
   document.getElementById("gridOverlay").classList.remove("show");
   if(CFG.style!=="style-1"){ CFG.style="style-1"; saveCfg(); }
   applyStyle();
-  carIndex = 2; state.weatherTab = "air";
+  const idx = CARD_ORDER.indexOf("weather");
+  carIndex = idx>=0 ? idx : 0;
+  state.weatherTab = "air";
   buildCarousel();
 });
 
@@ -1018,6 +1268,9 @@ document.getElementById("useGeoBtn").addEventListener("click", ()=>{
    起動
 ========================================================= */
 function init(){
+  buildAnalogFace();
+  applySecMode();
+  updateOrientationClass();
   applyStyle();
   tickClock();
   fetchWeather();
